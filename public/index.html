@@ -472,9 +472,9 @@ const PERSONAS={
   custom:""
 };
 const MODEL_MAP={
-  "4.0e":"gemini-2.0-flash",
-  "4.0-pro":"gemini-1.5-pro",
-  "4.0-fast":"gemini-2.0-flash-lite"
+  "4.0e":"gemini-3.8-flash",
+  "4.0-pro":"gemini-3.8-flash",
+  "4.0-fast":"gemini-3.8-flash"
 };
 
 function authMode(mode){$("login-box").classList.toggle("hidden",mode!=="login");$("register-box").classList.toggle("hidden",mode!=="register")}
@@ -587,7 +587,7 @@ async function sendMessage(){
   addMessage("user",text,false);typing(true);
   try{
     const systemPrompt=localStorage.getItem("xoxo_system_prompt")||PERSONAS.darkcyber;
-    const model=MODEL_MAP[currentModel]||"gemini-2.0-flash";
+    const model=MODEL_MAP[currentModel]||"gemini-3.8-flash";
     const r=await fetch(CONFIG.API_BASE+"/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:text,model,systemPrompt})}).then(r=>r.json());
     typing(false);
     if(r.error)throw new Error(r.error);
