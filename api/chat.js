@@ -11,44 +11,60 @@ export default async function handler(req, res) {
     finally { clearTimeout(t); }
   };
 
-  // === PRIORITAS 1: GROQ (super cepat) ===
+  const errors = [];
+
+  // === PRIORITAS 1: IKYYXD GEMINI (tanpa API key) ===
+  try {
+    const url = new URL("https://api.ikyyxd.my.id/ai/gemini");
+    const prompt = systemPrompt ? `[SYSTEM]\n${systemPrompt}\n\n[USER]\n${message}` : message;
+    url.searchParams.set("text", prompt);
+    if (sessionsId) url.searchParams.set("sessionsId", sessionsId);
+
+    const r = await fetchWithTimeout(url.toString(), { method: "GET" }, 12000);
+    const data = await r.json();
+
+    if (data?.status === true && data?.result) {
+      return res.status(200).json({
+        reply: data.result,
+        sessionsId: data.sessionId || sessionsId || null,
+        provider: "ikyyxd",
+        runtime: data.runtime || null
+      });
+    }
+    errors.push(`ikyyxd: ${data?.error || 'no result'}`);
+  } catch (e) { errors.push(`ikyyxd: ${e.message}`); }
+
+  // === PRIORITAS 2: GROQ ===
   const GROQ_KEY = process.env.GROQ_API_KEY;
   if (GROQ_KEY) {
-    const MODELS = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
+    const MODELS = ["llama-3.1-8b-instant", "llama-3.3-70b-versatile", "gemma2-9b-it"];
     for (const m of MODELS) {
       try {
         const r = await fetchWithTimeout(
           "https://api.groq.com/openai/v1/chat/completions",
           {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Authorization": `Bearer ${GROQ_KEY}`
-            },
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${GROQ_KEY}` },
             body: JSON.stringify({
               model: m,
               messages: [
                 ...(systemPrompt ? [{ role: "system", content: systemPrompt }] : []),
                 { role: "user", content: message }
               ],
-              temperature: 0.7,
-              max_tokens: 2048
+              temperature: 0.7, max_tokens: 2048
             })
           },
           15000
         );
         const data = await r.json();
         const reply = data?.choices?.[0]?.message?.content;
-        if (r.ok && reply) {
-          return res.status(200).json({ reply, provider: "groq-" + m });
-        }
-      } catch (e) {
-        console.warn("groq fail:", m, e.message);
-      }
+        if (r.ok && reply) return res.status(200).json({ reply, provider: "groq-" + m });
+        errors.push(`groq-${m}: ${r.status}`);
+      } catch (e) { errors.push(`groq-${m}: ${e.message}`); }
     }
   }
 
-  // === PRIORITAS 2: MAIKAVERSE ===
+  // === PRIORITAS 3: MAIKAVERSE ===
   const MAIKA_KEY = process.env.MAIKA_API_KEY;
   if (MAIKA_KEY) {
     const MODELS = ["brna/deepseek-v4.1-flash", "tknr/z-ai/glm-5.3-flash-free", "brna/gpt-oss-120b"];
@@ -58,18 +74,14 @@ export default async function handler(req, res) {
           "https://maikaverse.cv/v1/chat/completions",
           {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Authorization": `Bearer ${MAIKA_KEY}`
-            },
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${MAIKA_KEY}` },
             body: JSON.stringify({
               model: m,
               messages: [
                 ...(systemPrompt ? [{ role: "system", content: systemPrompt }] : []),
                 { role: "user", content: message }
               ],
-              temperature: 0.7,
-              max_tokens: 2048
+              temperature: 0.7, max_tokens: 2048
             })
           },
           15000
@@ -77,14 +89,15 @@ export default async function handler(req, res) {
         const data = await r.json();
         const reply = data?.choices?.[0]?.message?.content;
         if (r.ok && reply) return res.status(200).json({ reply, provider: "maika-" + m });
-      } catch (e) { console.warn("maika fail:", m, e.message); }
+        errors.push(`maika-${m}: ${r.status}`);
+      } catch (e) { errors.push(`maika-${m}: ${e.message}`); }
     }
   }
 
-  // === PRIORITAS 3: GEMINI OFFICIAL ===
+  // === PRIORITAS 4: GEMINI OFFICIAL ===
   const GEMINI_KEY = process.env.GEMINI_API_KEY;
   if (GEMINI_KEY) {
-    const MODELS = ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-flash-latest", "gemini-1.5-flash"];
+    const MODELS = ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-flash-latest"];
     for (const m of MODELS) {
       try {
         const r = await fetchWithTimeout(
@@ -103,9 +116,12 @@ export default async function handler(req, res) {
         const data = await r.json();
         const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
         if (r.ok && reply) return res.status(200).json({ reply, provider: "gemini-" + m });
-      } catch (e) { console.warn("gemini fail:", m, e.message); }
+        errors.push(`gemini-${m}: ${r.status}`);
+      } catch (e) { errors.push(`gemini-${m}: ${e.message}`); }
     }
   }
 
-  res.status(503).json({ error: "Semua provider AI sibuk. Coba lagi beberapa detik." });
+  res.status(503).json({
+    error: "Semua provider AI sibuk. Detail: " + errors.slice(0, 3).join(" | ")
+  });
 }
