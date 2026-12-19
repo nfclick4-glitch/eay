@@ -13,92 +13,74 @@ export default async function handler(req, res) {
 
   const errors = [];
 
-  // === PRIORITAS 1: IKYYXD GEMINI (tanpa API key) ===
+  // PRIORITAS 1: IKYYXD GEMINI
   try {
     const url = new URL("https://api.ikyyxd.my.id/ai/gemini");
     const prompt = systemPrompt ? `[SYSTEM]\n${systemPrompt}\n\n[USER]\n${message}` : message;
     url.searchParams.set("text", prompt);
     if (sessionsId) url.searchParams.set("sessionsId", sessionsId);
-
     const r = await fetchWithTimeout(url.toString(), { method: "GET" }, 12000);
     const data = await r.json();
-
     if (data?.status === true && data?.result) {
-      return res.status(200).json({
-        reply: data.result,
-        sessionsId: data.sessionId || sessionsId || null,
-        provider: "ikyyxd",
-        runtime: data.runtime || null
-      });
+      return res.status(200).json({ reply: data.result, sessionsId: data.sessionId || sessionsId || null, provider: "ikyyxd" });
     }
-    errors.push(`ikyyxd: ${data?.error || 'no result'}`);
-  } catch (e) { errors.push(`ikyyxd: ${e.message}`); }
+    errors.push("ikyyxd fail");
+  } catch (e) { errors.push("ikyyxd: " + e.message); }
 
-  // === PRIORITAS 2: GROQ ===
+  // PRIORITAS 2: GROQ
   const GROQ_KEY = process.env.GROQ_API_KEY;
   if (GROQ_KEY) {
-    const MODELS = ["llama-3.1-8b-instant", "llama-3.3-70b-versatile", "gemma2-9b-it"];
-    for (const m of MODELS) {
+    for (const m of ["llama-3.1-8b-instant", "llama-3.3-70b-versatile", "gemma2-9b-it"]) {
       try {
-        const r = await fetchWithTimeout(
-          "https://api.groq.com/openai/v1/chat/completions",
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${GROQ_KEY}` },
-            body: JSON.stringify({
-              model: m,
-              messages: [
-                ...(systemPrompt ? [{ role: "system", content: systemPrompt }] : []),
-                { role: "user", content: message }
-              ],
-              temperature: 0.7, max_tokens: 2048
-            })
-          },
-          15000
-        );
+        const r = await fetchWithTimeout("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${GROQ_KEY}` },
+          body: JSON.stringify({
+            model: m,
+            messages: [
+              ...(systemPrompt ? [{ role: "system", content: systemPrompt }] : []),
+              { role: "user", content: message }
+            ],
+            temperature: 0.7, max_tokens: 2048
+          })
+        }, 15000);
         const data = await r.json();
         const reply = data?.choices?.[0]?.message?.content;
         if (r.ok && reply) return res.status(200).json({ reply, provider: "groq-" + m });
-        errors.push(`groq-${m}: ${r.status}`);
-      } catch (e) { errors.push(`groq-${m}: ${e.message}`); }
+        errors.push("groq-" + m + " " + r.status);
+      } catch (e) { errors.push("groq-" + m + ": " + e.message); }
     }
   }
 
-  // === PRIORITAS 3: MAIKAVERSE ===
+  // PRIORITAS 3: MAIKAVERSE
   const MAIKA_KEY = process.env.MAIKA_API_KEY;
   if (MAIKA_KEY) {
-    const MODELS = ["brna/deepseek-v4.1-flash", "tknr/z-ai/glm-5.3-flash-free", "brna/gpt-oss-120b"];
-    for (const m of MODELS) {
+    for (const m of ["brna/deepseek-v4.1-flash", "tknr/z-ai/glm-5.3-flash-free"]) {
       try {
-        const r = await fetchWithTimeout(
-          "https://maikaverse.cv/v1/chat/completions",
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${MAIKA_KEY}` },
-            body: JSON.stringify({
-              model: m,
-              messages: [
-                ...(systemPrompt ? [{ role: "system", content: systemPrompt }] : []),
-                { role: "user", content: message }
-              ],
-              temperature: 0.7, max_tokens: 2048
-            })
-          },
-          15000
-        );
+        const r = await fetchWithTimeout("https://maikaverse.cv/v1/chat/completions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${MAIKA_KEY}` },
+          body: JSON.stringify({
+            model: m,
+            messages: [
+              ...(systemPrompt ? [{ role: "system", content: systemPrompt }] : []),
+              { role: "user", content: message }
+            ],
+            temperature: 0.7, max_tokens: 2048
+          })
+        }, 15000);
         const data = await r.json();
         const reply = data?.choices?.[0]?.message?.content;
         if (r.ok && reply) return res.status(200).json({ reply, provider: "maika-" + m });
-        errors.push(`maika-${m}: ${r.status}`);
-      } catch (e) { errors.push(`maika-${m}: ${e.message}`); }
+        errors.push("maika-" + m + " " + r.status);
+      } catch (e) { errors.push("maika-" + m + ": " + e.message); }
     }
   }
 
-  // === PRIORITAS 4: GEMINI OFFICIAL ===
+  // PRIORITAS 4: GEMINI OFFICIAL
   const GEMINI_KEY = process.env.GEMINI_API_KEY;
   if (GEMINI_KEY) {
-    const MODELS = ["gemini-3.8-flash", "gemini-2.5-flash", "gemini-flash-latest"];
-    for (const m of MODELS) {
+    for (const m of ["gemini-2.0-flash", "gemini-1.5-flash"]) {
       try {
         const r = await fetchWithTimeout(
           `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${GEMINI_KEY}`,
@@ -110,18 +92,14 @@ export default async function handler(req, res) {
               systemInstruction: systemPrompt ? { parts: [{ text: systemPrompt }] } : undefined,
               generationConfig: { temperature: 0.7, maxOutputTokens: 2048 }
             })
-          },
-          12000
-        );
+          }, 12000);
         const data = await r.json();
         const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
         if (r.ok && reply) return res.status(200).json({ reply, provider: "gemini-" + m });
-        errors.push(`gemini-${m}: ${r.status}`);
-      } catch (e) { errors.push(`gemini-${m}: ${e.message}`); }
+        errors.push("gemini-" + m + " " + r.status);
+      } catch (e) { errors.push("gemini-" + m + ": " + e.message); }
     }
   }
 
-  res.status(503).json({
-    error: "Semua provider AI sibuk. Detail: " + errors.slice(0, 3).join(" | ")
-  });
+  res.status(503).json({ error: "Semua provider AI sibuk. Coba lagi. Detail: " + errors.slice(0,3).join(" | ") });
 }
