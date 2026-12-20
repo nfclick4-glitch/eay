@@ -271,7 +271,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
       <div class="auth-brand"><span class="badge"><i class="fa-solid fa-bolt"></i></span> XOXO.AI</div>
 
       <div id="login-box">
-        <div class="auth-head"><div class="mini-orb"></div><h1>Welcome Back</h1><p>Masuk pake email, username, password.</p></div>
+        <div class="auth-head"><div class="mini-orb"></div><h1>Welcome Back</h1><p>Sign in with your email, username, and password.</p></div>
         <div id="login-msg" class="msg-status hidden"></div>
         <form id="login-form" class="auth-form">
           <div class="field"><label>Email address</label><div class="inp"><input type="email" id="login-email" placeholder="you@example.com" required></div></div>
@@ -279,7 +279,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
           <div class="field"><label>Password</label><div class="inp"><input type="password" id="login-password" placeholder="••••••••" required><button type="button" class="eye" data-for="login-password"><i class="fa-regular fa-eye"></i></button></div></div>
           <div class="auth-row"><label><input type="checkbox" id="keep-login" checked> Keep me login</label><a onclick="forgotPassword()">Forgot password?</a></div>
           <button class="btn btn-full" id="login-btn" type="submit">Login</button>
-          <div class="auth-switch">Belum punya akun? <a onclick="authMode('register')">Register</a></div>
+          <div class="auth-switch">Don't have an account? <a onclick="authMode('register')">Register</a></div>
         </form>
       </div>
 
@@ -291,7 +291,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
           <div class="field"><label>Email address</label><div class="inp"><input type="email" id="reg-email" placeholder="you@example.com" required></div></div>
           <div class="field"><label>Password</label><div class="inp"><input type="password" id="reg-pass" placeholder="min 6 chars" minlength="6" required><button type="button" class="eye" data-for="reg-pass"><i class="fa-regular fa-eye"></i></button></div></div>
           <button class="btn btn-full" id="reg-btn" type="submit">Create Account</button>
-          <div class="auth-switch">Sudah punya akun? <a onclick="authMode('login')">Login</a></div>
+          <div class="auth-switch">Already have an account? <a onclick="authMode('login')">Login</a></div>
         </form>
       </div>
 
@@ -657,9 +657,57 @@ function md(t){
 function openArtifactPreview(art){
   const modal=$("artifact-modal"),frame=$("artifact-frame"),title=$("artifact-title");
   let html="";
-  if(art.lang==="html"||art.lang==="svg"){html=art.lang==="svg"?`<html><body style="margin:0;display:grid;place-items:center;height:100vh;background:#0b0614">${art.code}</body></html>`:art.code}
-  else if(art.lang==="css"){html=`<html><head><style>${art.code}</style></head><body style="font-family:Inter,sans-serif;padding:20px;background:#0b0614;color:#fff"><h1>CSS Preview</h1><p>Sample content.</p><button>Sample</button></body></html>`}
-  else{html=`<html><body style="font-family:monospace;padding:20px;background:#0b0614;color:#d8b4fe"><h3>JS Console</h3><pre id="out"></pre><script>(function(){const log=(...a)=>{document.getElementById('out').textContent+=a.join(' ')+'\\n'};console.log=log;try{${art.code}}catch(e){log('ERROR:',e.message)}})();<\/script></body></html>`}
+  if(art.lang==="html"||art.lang==="svg"){html=art.lang==="svg"?`<html><body style="margin:0;display:grid;place-items:center;height:100vh;background:#0b0614">${art.code}
+<div class="overlay" id="forgot-modal" onclick="closeOverlay(event)">
+  <div class="modal" style="max-width:420px">
+    <div class="mhead2"><h2>Forgot Password</h2><button class="icon-btn" onclick="closeModal('forgot-modal')"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <div class="sfield">
+        <label class="slabel">Email address</label>
+        <input type="email" class="sinput" id="forgot-email" placeholder="you@example.com">
+      </div>
+      <div id="forgot-msg" class="msg-status hidden" style="margin-bottom:10px"></div>
+      <button class="btn btn-full" onclick="submitForgotPassword()">Send Reset via Telegram</button>
+      <p style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.6">Kami akan mengarahkan kamu ke bot Telegram <b>@Cekiotpx_bot</b> untuk menerima password baru (prefix <code style="color:#d8b4fe">Y4g4_secrt</code>).</p>
+    </div>
+  </div>
+</div>
+
+</body></html>`:art.code}
+  else if(art.lang==="css"){html=`<html><head><style>${art.code}</style></head><body style="font-family:Inter,sans-serif;padding:20px;background:#0b0614;color:#fff"><h1>CSS Preview</h1><p>Sample content.</p><button>Sample</button>
+<div class="overlay" id="forgot-modal" onclick="closeOverlay(event)">
+  <div class="modal" style="max-width:420px">
+    <div class="mhead2"><h2>Forgot Password</h2><button class="icon-btn" onclick="closeModal('forgot-modal')"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <div class="sfield">
+        <label class="slabel">Email address</label>
+        <input type="email" class="sinput" id="forgot-email" placeholder="you@example.com">
+      </div>
+      <div id="forgot-msg" class="msg-status hidden" style="margin-bottom:10px"></div>
+      <button class="btn btn-full" onclick="submitForgotPassword()">Send Reset via Telegram</button>
+      <p style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.6">Kami akan mengarahkan kamu ke bot Telegram <b>@Cekiotpx_bot</b> untuk menerima password baru (prefix <code style="color:#d8b4fe">Y4g4_secrt</code>).</p>
+    </div>
+  </div>
+</div>
+
+</body></html>`}
+  else{html=`<html><body style="font-family:monospace;padding:20px;background:#0b0614;color:#d8b4fe"><h3>JS Console</h3><pre id="out"></pre><script>(function(){const log=(...a)=>{document.getElementById('out').textContent+=a.join(' ')+'\\n'};console.log=log;try{${art.code}}catch(e){log('ERROR:',e.message)}})();<\/script>
+<div class="overlay" id="forgot-modal" onclick="closeOverlay(event)">
+  <div class="modal" style="max-width:420px">
+    <div class="mhead2"><h2>Forgot Password</h2><button class="icon-btn" onclick="closeModal('forgot-modal')"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <div class="sfield">
+        <label class="slabel">Email address</label>
+        <input type="email" class="sinput" id="forgot-email" placeholder="you@example.com">
+      </div>
+      <div id="forgot-msg" class="msg-status hidden" style="margin-bottom:10px"></div>
+      <button class="btn btn-full" onclick="submitForgotPassword()">Send Reset via Telegram</button>
+      <p style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.6">Kami akan mengarahkan kamu ke bot Telegram <b>@Cekiotpx_bot</b> untuk menerima password baru (prefix <code style="color:#d8b4fe">Y4g4_secrt</code>).</p>
+    </div>
+  </div>
+</div>
+
+</body></html>`}
   title.textContent=`${art.lang.toUpperCase()} Preview`;
   frame.srcdoc=html;
   modal.classList.add("on");
@@ -838,15 +886,23 @@ async function verifyKey(){
 }
 
 async function forgotPassword(){
-  const email=prompt("Masukkan email akun kamu:");
-  if(!email) return;
-  const em=email.trim().toLowerCase();
+  openModal("forgot-modal");
+}
+
+async function submitForgotPassword(){
+  const emailEl=$("forgot-email");
+  const msgEl=$("forgot-msg");
+  const email=(emailEl.value||"").trim().toLowerCase();
+  if(!email){ if(msgEl){msgEl.textContent="Email wajib diisi.";msgEl.classList.remove("hidden");msgEl.classList.remove("ok");} return; }
   try{
-    const r=await apiFetch("/forgot",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:em})}).then(r=>r.json());
-    if(r.error){alert(r.error);return}
-    alert("Buka bot Telegram @Cekiotpx_bot lalu kirim:\n/reset " + em);
-    window.open("https://t.me/Cekiotpx_bot?start=reset_" + encodeURIComponent(em), "_blank");
-  }catch(e){alert("Error: "+e.message)}
+    const r=await apiFetch("/forgot",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email})}).then(r=>r.json());
+    if(r.error){ if(msgEl){msgEl.textContent=r.error;msgEl.classList.remove("hidden");msgEl.classList.remove("ok");} return; }
+    if(msgEl){msgEl.textContent="Reset link siap. Mengarahkan ke Telegram...";msgEl.classList.add("ok");msgEl.classList.remove("hidden");}
+    setTimeout(()=>{
+      closeModal("forgot-modal");
+      window.open("https://t.me/Cekiotpx_bot?start=reset_" + encodeURIComponent(email), "_blank");
+    }, 800);
+  }catch(e){ if(msgEl){msgEl.textContent="Error: "+e.message;msgEl.classList.remove("hidden");msgEl.classList.remove("ok");} }
 }
 
 function enterApp(){
@@ -1024,5 +1080,21 @@ function resetSystemPrompt(){
   }catch{clearToken();authMode("login")}
 })();
 </script>
+
+<div class="overlay" id="forgot-modal" onclick="closeOverlay(event)">
+  <div class="modal" style="max-width:420px">
+    <div class="mhead2"><h2>Forgot Password</h2><button class="icon-btn" onclick="closeModal('forgot-modal')"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <div class="sfield">
+        <label class="slabel">Email address</label>
+        <input type="email" class="sinput" id="forgot-email" placeholder="you@example.com">
+      </div>
+      <div id="forgot-msg" class="msg-status hidden" style="margin-bottom:10px"></div>
+      <button class="btn btn-full" onclick="submitForgotPassword()">Send Reset via Telegram</button>
+      <p style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.6">Kami akan mengarahkan kamu ke bot Telegram <b>@Cekiotpx_bot</b> untuk menerima password baru (prefix <code style="color:#d8b4fe">Y4g4_secrt</code>).</p>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
