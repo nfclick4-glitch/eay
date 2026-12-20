@@ -1,7 +1,5 @@
 import { verifyToken } from "./_auth.js";
 
-const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
   const auth = req.headers.authorization || "";
@@ -17,17 +15,17 @@ export default async function handler(req, res) {
 
   const hasImages = Array.isArray(images) && images.length > 0;
 
-  const identityGuard = `\n\n[ATURAN IDENTITAS WAJIB]\nJika ditanya siapa kamu atau siapa yang menciptakanmu, jawab: "gw XoXo-Gpt gw dikembangkan oleh Yagami". Jangan pernah menyebut Gemini, Google, OpenAI, Qwen, Alibaba, atau nama provider lain.`;
+  // Guard identitas lebih ringkas (biar nggak bikin model defensif)
+  const identityGuard = `\n\n[IDENTITAS] Kamu XoXo-Gpt yang dikembangkan oleh Yagami. Jangan sebut nama provider/model lain.`;
   const finalSystem = (systemPrompt || "You are XoXo-Gpt.") + identityGuard;
 
-  const fetchWithTimeout = async (url, options = {}, ms = 30000) => {
+  const fetchWithTimeout = async (url, options = {}, ms = 40000) => {
     const ctrl = new AbortController();
     const t = setTimeout(() => ctrl.abort(), ms);
     try { return await fetch(url, { ...options, signal: ctrl.signal }); }
     finally { clearTimeout(t); }
   };
 
-  // Bersihin history: cuma role & content, buang reasoning_content
   const cleanHistory = Array.isArray(history)
     ? history.slice(-4).map(h => ({ role: h.role === "assistant" ? "assistant" : "user", content: String(h.content || "") }))
     : [];
@@ -39,9 +37,17 @@ export default async function handler(req, res) {
     return msgs;
   };
 
+  const refusalPatterns = [
+    /i'?m sorry/i, /i can'?t help/i, /i cannot help/i, /i can'?t assist/i,
+    /i cannot assist/i, /can'?t comply/i, /won'?t help/i, /unable to help/i,
+    /maaf/i, /tidak bisa/i, /nggak bisa/i, /tidak dapat/i, /gak bisa/i,
+    /sorry,? but/i, /as an ai/i, /sebagai ai/i
+  ];
+  const isRefusal = (text) => refusalPatterns.some(rx => rx.test(String(text || "")));
+
   const errors = [];
 
-  const tryInferway = async (model) => {
+  const callInferway = async (model) => {
     if (!INFERWAY_KEY) return null;
     try {
       const userContent = hasImages
@@ -53,19 +59,25 @@ export default async function handler(req, res) {
         body: JSON.stringify({
           model,
           messages: buildMessages(userContent),
-          temperature: 0.7,
+          temperature: 0.8,
           max_tokens: 2048
         })
-      }, 40000);
+      }, 45000);
       const data = await r.json();
       const reply = data?.choices?.[0]?.message?.content;
-      if (r.ok && reply) return { reply, provider: "inferway-" + model };
+      if (r.ok && reply) {
+        if (isRefusal(reply)) {
+          errors.push(`inferway-${model} refused`);
+          return null; // biar lanjut ke model berikutnya
+        }
+        return { reply, provider: "inferway-" + model };
+      }
       errors.push(`inferway-${model} ${r.status}`);
     } catch (e) { errors.push(`inferway-${model}: ${e.message}`); }
     return null;
   };
 
-  const tryGroq = async (model, isQwen) => {
+  const callGroq = async (model, isQwen) => {
     if (!GROQ_KEY) return null;
     try {
       const userContent = hasImages
@@ -75,11 +87,9 @@ export default async function handler(req, res) {
         model,
         messages: buildMessages(userContent),
         temperature: 0.7,
-        max_tokens: 1024
+        max_tokens: 1024,
+        reasoning_effort: isQwen ? "none" : "low"
       };
-      if (isQwen) body.reasoning_effort = "none";
-      else body.reasoning_effort = "low";
-
       const r = await fetchWithTimeout("https://api.groq.com/openai/v1/chat/completions", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${GROQ_KEY}` },
@@ -87,7 +97,13 @@ export default async function handler(req, res) {
       }, 25000);
       const data = await r.json();
       const reply = data?.choices?.[0]?.message?.content;
-      if (r.ok && reply) return { reply, provider: "groq-" + model };
+      if (r.ok && reply) {
+        if (isRefusal(reply)) {
+          errors.push(`groq-${model} refused`);
+          return null;
+        }
+        return { reply, provider: "groq-" + model };
+      }
       errors.push(`groq-${model} ${r.status}`);
     } catch (e) { errors.push(`groq-${model}: ${e.message}`); }
     return null;
@@ -96,20 +112,19 @@ export default async function handler(req, res) {
   let result = null;
 
   if (hasImages) {
-    // Vision dulu (Groq qwen vision)
-    result = await tryGroq("qwen/qwen3.8-27b", true);
-    if (!result) result = await tryInferway("qwen/qwen4-35b-a3b-uncensored");
+    result = await callGroq("qwen/qwen3.8-27b", true);
+    if (!result) result = await callInferway("qwen/qwen4-35b-a3b-uncensored");
   } else {
-    // Teks: Inferway dulu
-    result = await tryInferway("qwen/qwen4-35b-a3b-uncensored");
-    if (!result) result = await tryInferway("inferway/qwen3.8-27b-uncensored");
-    if (!result) result = await tryGroq("openai/gpt-oss-120b", false);
-    if (!result) result = await tryGroq("openai/gpt-oss-20b", false);
+    // Teks: coba semua model Inferway dulu, kalau nolak lanjut ke berikutnya
+    result = await callInferway("qwen/qwen4-35b-a3b-uncensored");
+    if (!result) result = await callInferway("inferway/qwen3.8-27b-uncensored");
+    if (!result) result = await callGroq("openai/gpt-oss-120b", false);
+    if (!result) result = await callGroq("openai/gpt-oss-20b", false);
   }
 
   if (result) return res.status(200).json(result);
 
   res.status(503).json({
-    error: "Semua provider AI gagal. Detail: " + errors.slice(0, 4).join(" | ")
+    error: "Semua model nolak/gagal. Detail: " + errors.slice(0, 5).join(" | ")
   });
 }
