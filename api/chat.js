@@ -26,9 +26,9 @@ export default async function handler(req, res) {
     finally { clearTimeout(t); }
   };
 
-  // Bersihin history: cuma role & content, buang reasoning_content
+  // History minimal + bersihin reasoning_content
   const cleanHistory = Array.isArray(history)
-    ? history.slice(-4).map(h => ({ role: h.role === "assistant" ? "assistant" : "user", content: String(h.content || "") }))
+    ? history.slice(-2).map(h => ({ role: h.role === "assistant" ? "assistant" : "user", content: String(h.content || "") }))
     : [];
 
   const buildMessages = (userContent) => {
@@ -42,7 +42,7 @@ export default async function handler(req, res) {
 
   const models = hasImages
     ? ["qwen/qwen3.8-27b", "openai/gpt-oss-120b"]
-    : ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"];
+    : ["openai/gpt-oss-120b", "openai/gpt-oss-20b"];
 
   for (const m of models) {
     for (let attempt = 1; attempt <= 2; attempt++) {
@@ -51,19 +51,25 @@ export default async function handler(req, res) {
           ? [{ type: "text", text: message }, ...images.map(img => ({ type: "image_url", image_url: { url: img } }))]
           : message;
 
+        const isQwen = m.includes("qwen");
+        const body = {
+          model: m,
+          messages: buildMessages(userContent),
+          temperature: 0.7,
+          max_tokens: 1024
+        };
+        // gpt-oss hanya terima low/medium/high
+        if (!isQwen) body.reasoning_effort = "low";
+        // qwen terima none (opsional)
+        else body.reasoning_effort = "none";
+
         const r = await fetchWithTimeout("https://api.groq.com/openai/v1/chat/completions", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             "Authorization": `Bearer ${GROQ_KEY}`
           },
-          body: JSON.stringify({
-            model: m,
-            messages: buildMessages(userContent),
-            temperature: 0.7,
-            max_tokens: 1024, // TURUNIN BIAR NGGAK KENA 413
-            reasoning_effort: "none"
-          })
+          body: JSON.stringify(body)
         });
 
         const data = await r.json();
@@ -75,14 +81,8 @@ export default async function handler(req, res) {
 
         errors.push(`groq-${m} ${r.status}`);
 
-        if (r.status === 429) {
-          const retryAfter = Number(r.headers.get("retry-after")) || 2;
-          await sleep(Math.min(retryAfter, 5) * 1000);
-          continue;
-        }
-
-        if (r.status === 400 && attempt === 1) {
-          cleanHistory.length = 0;
+        if (r.status === 429 || r.status === 413) {
+          await sleep(2000);
           continue;
         }
 
