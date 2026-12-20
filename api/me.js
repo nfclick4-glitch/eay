@@ -8,7 +8,7 @@ export default async function handler(req, res) {
   const SUPABASE_URL = process.env.SUPABASE_URL;
   const SUPABASE_KEY = process.env.SUPABASE_SERVICE_KEY;
   try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/users?id=eq.${payload.id}&select=id,email,username,plan`, {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/users?id=eq.${payload.id}&select=id,email,username,plan,telegram_id`, {
       headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}` }
     });
     const data = await r.json();

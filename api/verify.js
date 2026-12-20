@@ -22,7 +22,13 @@ export default async function handler(req, res) {
       await sb(`pending_keys?id=eq.${p.id}`, { method: "DELETE" });
       return res.status(400).json({ error: "Key expired. Register ulang." });
     }
-    const insU = await sb("users", { method: "POST", body: JSON.stringify({ email: p.email, username: p.username, password_hash: p.password_hash, plan: "FREE", verified: true }) });
+    if (p.telegram_id) {
+      const tgCheck = await sb(`users?telegram_id=eq.${encodeURIComponent(p.telegram_id)}&select=id`);
+      if (tgCheck.ok && tgCheck.data?.length) {
+        return res.status(409).json({ error: "Telegram ini sudah dipakai akun lain. 1 Telegram cuma 1 akun." });
+      }
+    }
+    const insU = await sb("users", { method: "POST", body: JSON.stringify({ email: p.email, username: p.username, password_hash: p.password_hash, plan: "FREE", verified: true, telegram_id: p.telegram_id || null }) });
     if (!insU.ok) { console.error("insert users:", insU.data); return res.status(500).json({ error: "Gagal bikin akun." }); }
     await sb(`pending_keys?id=eq.${p.id}`, { method: "DELETE" });
     const u = insU.data?.[0];

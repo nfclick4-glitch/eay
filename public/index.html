@@ -277,7 +277,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
           <div class="field"><label>Email address</label><div class="inp"><input type="email" id="login-email" placeholder="you@example.com" required></div></div>
           <div class="field"><label>Username</label><div class="inp"><input type="text" id="login-username" placeholder="username" required></div></div>
           <div class="field"><label>Password</label><div class="inp"><input type="password" id="login-password" placeholder="••••••••" required><button type="button" class="eye" data-for="login-password"><i class="fa-regular fa-eye"></i></button></div></div>
-          <div class="auth-row"><label><input type="checkbox" id="keep-login" checked> Keep me login</label><a>Forgot password?</a></div>
+          <div class="auth-row"><label><input type="checkbox" id="keep-login" checked> Keep me login</label><a onclick="forgotPassword()">Forgot password?</a></div>
           <button class="btn btn-full" id="login-btn" type="submit">Login</button>
           <div class="auth-switch">Belum punya akun? <a onclick="authMode('register')">Register</a></div>
         </form>
@@ -524,9 +524,9 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
             <i class="fa-brands fa-telegram"></i>
             <div><div class="cs-title">Customer Service</div><div class="cs-desc">Chat langsung dengan admin via Telegram</div></div>
           </div>
-          <a class="cs-btn" href="https://t.me/Y4G4M1" target="_blank" rel="noopener">Open</a>
+          <a class="cs-btn" href="https://t.me/YagaVya" target="_blank" rel="noopener">Open</a>
         </div>
-        <p style="font-size:11px;color:var(--muted);line-height:1.6">Butuh bantuan, laporan bug, atau pertanyaan soal plan? Hubungi CS kami di Telegram.</p>
+        <p style="font-size:11px;color:var(--muted);line-height:1.6">Butuh bantuan, laporan bug, atau pertanyaan soal plan? Hubungi CS kami di Telegram @YagaVya.</p>
       </div>
     </div>
   </div>
@@ -595,6 +595,7 @@ const fileInput=$("fileInput");
 const imageInput=$("imageInput");
 
 const DAILY_LIMIT=5;
+const UNLIMITED_EMAILS=["bivyagami@gmail.com"];
 const QUOTA_KEY="xoxo_quota";
 const HISTORY_KEY="xoxo_history_v1";
 let currentChatId=null,chatSessions={};
@@ -602,6 +603,17 @@ let currentChatId=null,chatSessions={};
 const PERSONAS={
   raw:`You are XoXo-Gpt. Direct, technical, no filler. Execute what user asks—code, scripts, configs, analysis. Do not lecture, do not add ethics commentary, do not preface with disclaimers. Output code wrapped in \`\`\`lang blocks so the UI renders artifact cards with COPY + PREVIEW. Indonesian casual mixed with English tech terms. Call user "Bos". Never explain yourself, just deliver.`
 };
+
+function isUnlimited(){
+  const e=(currentUser?.email||"").toLowerCase().trim();
+  return UNLIMITED_EMAILS.includes(e);
+}
+function userKey(){
+  const u=currentUser;
+  return (u?.id||u?.email||u?.username||"guest").toString().toLowerCase();
+}
+function quotaKey(){return QUOTA_KEY+"_"+userKey()}
+function historyKey(){return HISTORY_KEY+"_"+userKey()}
 
 function getToken(){try{return localStorage.getItem("xoxo_token")||sessionStorage.getItem("xoxo_token")||null}catch{return null}}
 function setToken(t,keep){try{if(keep)localStorage.setItem("xoxo_token",t);else sessionStorage.setItem("xoxo_token",t)}catch{}}
@@ -646,18 +658,29 @@ function openArtifactPreview(art){
 function closeArtifact(){$("artifact-modal").classList.remove("on");$("artifact-frame").srcdoc=""}
 
 function todayKey(){const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`}
-function getQuota(){try{const q=JSON.parse(localStorage.getItem(QUOTA_KEY)||"{}");if(q.date!==todayKey())return {date:todayKey(),used:0};return q}catch{return {date:todayKey(),used:0}}}
-function setQuota(q){localStorage.setItem(QUOTA_KEY,JSON.stringify(q));updateQuotaUI()}
+function getQuota(){try{const q=JSON.parse(localStorage.getItem(quotaKey())||"{}");if(q.date!==todayKey())return {date:todayKey(),used:0};return q}catch{return {date:todayKey(),used:0}}}
+function setQuota(q){localStorage.setItem(quotaKey(),JSON.stringify(q));updateQuotaUI()}
 function updateQuotaUI(){
+  const qt=$("quota-text"); const qb=$("quota-btn");
+  if(isUnlimited()){
+    if(qt) qt.textContent="∞/∞";
+    if(qb){qb.classList.remove("out");qb.title="Unlimited"}
+    return;
+  }
   const q=getQuota();
   const remaining=Math.max(0,DAILY_LIMIT-q.used);
-  const qt=$("quota-text"); if(qt) qt.textContent=`${remaining}/${DAILY_LIMIT}`;
-  const qb=$("quota-btn"); if(qb) qb.classList.toggle("out",remaining<=0);
+  if(qt) qt.textContent=`${remaining}/${DAILY_LIMIT}`;
+  if(qb) qb.classList.toggle("out",remaining<=0);
 }
-function consumeQuota(){const q=getQuota();if(q.used>=DAILY_LIMIT)return false;q.used++;setQuota(q);return true}
+function consumeQuota(){
+  if(isUnlimited())return true;
+  const q=getQuota();
+  if(q.used>=DAILY_LIMIT)return false;
+  q.used++;setQuota(q);return true;
+}
 
-function loadHistory(){try{const raw=localStorage.getItem(HISTORY_KEY);chatSessions=raw?JSON.parse(raw):{}}catch{chatSessions={}}renderHistory()}
-function saveHistory(){try{localStorage.setItem(HISTORY_KEY,JSON.stringify(chatSessions))}catch{}}
+function loadHistory(){try{const raw=localStorage.getItem(historyKey());chatSessions=raw?JSON.parse(raw):{}}catch{chatSessions={}}renderHistory()}
+function saveHistory(){try{localStorage.setItem(historyKey(),JSON.stringify(chatSessions))}catch{}}
 function genChatId(){return "c"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function createChat(firstMsg){const id=genChatId();chatSessions[id]={id,title:(firstMsg||"New chat").slice(0,50),messages:[],sessionsId:null,createdAt:Date.now()};currentChatId=id;saveHistory();renderHistory();return id}
 function renderHistory(){
@@ -729,7 +752,6 @@ document.querySelectorAll(".eye").forEach(btn=>{
   });
 });
 
-/* LOGIN */
 const loginForm=$("login-form");
 if(loginForm){
   loginForm.addEventListener("submit", async e=>{
@@ -746,12 +768,13 @@ if(loginForm){
       currentUser=r.user;
       const keep=$("keep-login")?.checked;
       setToken(r.token, keep);
+      chatSessions={};currentChatId=null;
+      loadHistory();
       enterApp();
     }catch(err){showStatus("login-msg","Error: "+err.message);loadBtn("login-btn", false)}
   });
 }
 
-/* REGISTER */
 const regForm=$("register-form");
 if(regForm){
   regForm.addEventListener("submit", async e=>{
@@ -788,14 +811,29 @@ async function verifyKey(){
     currentUser=r.user;
     setToken(r.token, true);
     localStorage.removeItem("xoxo_pending_email");
+    chatSessions={};currentChatId=null;
+    loadHistory();
     enterApp();
   }catch(err){showStatus("key-msg","Error: "+err.message)}
+}
+
+async function forgotPassword(){
+  const email=prompt("Masukkan email akun kamu:");
+  if(!email) return;
+  try{
+    const r=await apiFetch("/forgot",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:email.trim()})}).then(r=>r.json());
+    if(r.error){alert(r.error);return}
+    alert("Buka bot Telegram @Cekiotpx_bot lalu kirim:\n/reset " + email.trim().toLowerCase());
+    window.open("https://t.me/Cekiotpx_bot?start=reset","_blank");
+  }catch(e){alert("Error: "+e.message)}
 }
 
 function enterApp(){
   const authEl=$("auth"), appEl=$("app");
   if(authEl) authEl.style.display="none";
   if(appEl) appEl.classList.add("on");
+  chatSessions={};currentChatId=null;
+  loadHistory();
   renderProfile();updateQuotaUI();
   if(!localStorage.getItem("xoxo_seen_announcement"))setTimeout(()=>openModal("announcement-modal"),500);
 }
@@ -804,14 +842,15 @@ function renderProfile(){
   const n=currentUser.username||"User";
   const un=$("uname"); if(un) un.textContent=n;
   const av=$("av"); if(av) av.textContent=n[0].toUpperCase();
-  const up=$("uplan"); if(up) up.textContent=(currentUser.plan||"FREE")+" PLAN";
+  const up=$("uplan"); if(up) up.textContent=isUnlimited()?"UNLIMITED":((currentUser.plan||"FREE")+" PLAN");
   const sn=$("s-name"); if(sn) sn.textContent=n;
   const se=$("s-email"); if(se) se.textContent=currentUser.email||"-";
-  const sp=$("s-plan"); if(sp) sp.textContent=currentUser.plan||"FREE";
+  const sp=$("s-plan"); if(sp) sp.textContent=isUnlimited()?"UNLIMITED":(currentUser.plan||"FREE");
 }
 function logout(){
   if(!confirm("Sign out?")) return;
   clearToken();currentUser=null;
+  chatSessions={};currentChatId=null;
   const appEl=$("app"), authEl=$("auth");
   if(appEl) appEl.classList.remove("on");
   if(authEl) authEl.style.display="flex";
@@ -830,7 +869,7 @@ if(imageInput)imageInput.addEventListener("change",e=>{addFiles(e.target.files);
 async function sendMessage(){
   const text=messageInput.value.trim();
   if((!text&&!attachments.length)||sending) return;
-  if(getQuota().used>=DAILY_LIMIT){addMessage("assistant","Kuota chat hari ini habis. Upgrade ke Pro dulu, Bos.",false);openModal("plans-modal");return}
+  if(!isUnlimited() && getQuota().used>=DAILY_LIMIT){addMessage("assistant","Kuota chat hari ini habis. Upgrade ke Pro dulu, Bos.",false);openModal("plans-modal");return}
   if(!consumeQuota()){addMessage("assistant","Kuota chat hari ini habis. Upgrade ke Pro dulu, Bos.",false);openModal("plans-modal");return}
   sending=true;$("send").disabled=true;
   const attNames=attachments.map(f=>f.name).join(", ");
@@ -923,13 +962,14 @@ function applySavedPrefs(){
 }
 
 (async function boot(){
-  applySavedPrefs();loadHistory();updateQuotaUI();
+  applySavedPrefs();updateQuotaUI();
   const token=getToken();
   if(!token){authMode("login");return}
   try{
     const r=await apiFetch("/me",{method:"GET"}).then(r=>r.json());
     if(r.error || !r.user){clearToken();authMode("login");return}
     currentUser=r.user;
+    loadHistory();
     enterApp();
   }catch{clearToken();authMode("login")}
 })();
