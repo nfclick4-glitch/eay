@@ -2,7 +2,6 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
   const BOT_TOKEN = process.env.BOT_TOKEN;
   if (!BOT_TOKEN) return res.status(200).json({ ok: true, note: "BOT_TOKEN not set" });
-
   try {
     const update = req.body;
     const msg = update?.message;
@@ -10,7 +9,6 @@ export default async function handler(req, res) {
     const chatId = msg.chat?.id;
     const text = msg.text || "";
     if (!chatId) return res.status(200).json({ ok: true });
-
     if (text.startsWith("/start")) {
       const parts = text.split(" ").slice(1);
       const key = parts[0] || null;
