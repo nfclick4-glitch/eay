@@ -840,11 +840,12 @@ async function verifyKey(){
 async function forgotPassword(){
   const email=prompt("Masukkan email akun kamu:");
   if(!email) return;
+  const em=email.trim().toLowerCase();
   try{
-    const r=await apiFetch("/forgot",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:email.trim()})}).then(r=>r.json());
+    const r=await apiFetch("/forgot",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:em})}).then(r=>r.json());
     if(r.error){alert(r.error);return}
-    alert("Buka bot Telegram @Cekiotpx_bot lalu kirim:\n/reset " + email.trim().toLowerCase());
-    window.open("https://t.me/Cekiotpx_bot?start=reset","_blank");
+    alert("Buka bot Telegram @Cekiotpx_bot lalu kirim:\n/reset " + em);
+    window.open("https://t.me/Cekiotpx_bot?start=reset_" + encodeURIComponent(em), "_blank");
   }catch(e){alert("Error: "+e.message)}
 }
 
