@@ -1,12 +1,14 @@
 import { verifyToken } from "./_auth.js";
 
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
   const auth = req.headers.authorization || "";
   const token = auth.startsWith("Bearer ") ? auth.slice(7) : null;
   if (!verifyToken(token)) return res.status(401).json({ error: "Unauthorized. Login dulu." });
 
-  const { message, systemPrompt = "", images = [] } = req.body;
+  const { message, systemPrompt = "", images = [], history = [] } = req.body;
   if (!message) return res.status(400).json({ error: "Message kosong." });
 
   const GROQ_KEY = process.env.GROQ_API_KEY;
@@ -24,51 +26,77 @@ export default async function handler(req, res) {
     finally { clearTimeout(t); }
   };
 
+  // Bersihin history: cuma ambil role & content, buang reasoning_content / field aneh lain
+  const cleanHistory = Array.isArray(history)
+    ? history.slice(-6).map(h => ({ role: h.role === "assistant" ? "assistant" : "user", content: String(h.content || "") }))
+    : [];
+
+  const buildMessages = (userContent) => {
+    const msgs = [{ role: "system", content: finalSystem }];
+    for (const h of cleanHistory) msgs.push(h);
+    msgs.push({ role: "user", content: userContent });
+    return msgs;
+  };
+
   const errors = [];
 
-  // Kalau ada gambar -> Qwen (vision) dulu, baru GPT-OSS
-  // Kalau teks -> GPT-OSS 120B dulu, baru Qwen
   const models = hasImages
     ? ["qwen/qwen3.8-27b", "openai/gpt-oss-120b"]
     : ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"];
 
   for (const m of models) {
-    try {
-      const userContent = hasImages
-        ? [{ type: "text", text: message }, ...images.map(img => ({ type: "image_url", image_url: { url: img } }))]
-        : message;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const userContent = hasImages
+          ? [{ type: "text", text: message }, ...images.map(img => ({ type: "image_url", image_url: { url: img } }))]
+          : message;
 
-      const r = await fetchWithTimeout("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${GROQ_KEY}`
-        },
-        body: JSON.stringify({
-          model: m,
-          messages: [
-            { role: "system", content: finalSystem },
-            { role: "user", content: userContent }
-          ],
-          temperature: 0.7,
-          max_tokens: 2048,
-          reasoning_effort: "none"
-        })
-      });
+        const r = await fetchWithTimeout("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${GROQ_KEY}`
+          },
+          body: JSON.stringify({
+            model: m,
+            messages: buildMessages(userContent),
+            temperature: 0.7,
+            max_tokens: 2048,
+            reasoning_effort: "none"
+          })
+        });
 
-      const data = await r.json();
-      const reply = data?.choices?.[0]?.message?.content;
+        const data = await r.json();
+        const reply = data?.choices?.[0]?.message?.content;
 
-      if (r.ok && reply) {
-        return res.status(200).json({ reply, provider: "groq-" + m });
+        if (r.ok && reply) {
+          return res.status(200).json({ reply, provider: "groq-" + m });
+        }
+
+        errors.push(`groq-${m} ${r.status}`);
+
+        // 429 = rate limit -> tunggu lalu retry
+        if (r.status === 429) {
+          const retryAfter = Number(r.headers.get("retry-after")) || 2;
+          await sleep(Math.min(retryAfter, 5) * 1000);
+          continue;
+        }
+
+        // 400 = bad request (kemungkinan history / field) -> coba sekali lagi tanpa history
+        if (r.status === 400 && attempt === 1) {
+          cleanHistory.length = 0;
+          continue;
+        }
+
+        break;
+      } catch (e) {
+        errors.push(`groq-${m}: ${e.message}`);
+        await sleep(500);
       }
-      errors.push(`groq-${m} ${r.status}`);
-    } catch (e) {
-      errors.push(`groq-${m}: ${e.message}`);
     }
   }
 
   res.status(503).json({
-    error: "Groq gagal semua. Detail: " + errors.slice(0, 3).join(" | ")
+    error: "Groq gagal semua. Detail: " + errors.slice(0, 4).join(" | ")
   });
 }
