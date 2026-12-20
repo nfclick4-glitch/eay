@@ -26,9 +26,9 @@ export default async function handler(req, res) {
     finally { clearTimeout(t); }
   };
 
-  // Bersihin history: cuma ambil role & content, buang reasoning_content / field aneh lain
+  // Bersihin history: cuma role & content, buang reasoning_content
   const cleanHistory = Array.isArray(history)
-    ? history.slice(-6).map(h => ({ role: h.role === "assistant" ? "assistant" : "user", content: String(h.content || "") }))
+    ? history.slice(-4).map(h => ({ role: h.role === "assistant" ? "assistant" : "user", content: String(h.content || "") }))
     : [];
 
   const buildMessages = (userContent) => {
@@ -61,7 +61,7 @@ export default async function handler(req, res) {
             model: m,
             messages: buildMessages(userContent),
             temperature: 0.7,
-            max_tokens: 2048,
+            max_tokens: 1024, // TURUNIN BIAR NGGAK KENA 413
             reasoning_effort: "none"
           })
         });
@@ -75,14 +75,12 @@ export default async function handler(req, res) {
 
         errors.push(`groq-${m} ${r.status}`);
 
-        // 429 = rate limit -> tunggu lalu retry
         if (r.status === 429) {
           const retryAfter = Number(r.headers.get("retry-after")) || 2;
           await sleep(Math.min(retryAfter, 5) * 1000);
           continue;
         }
 
-        // 400 = bad request (kemungkinan history / field) -> coba sekali lagi tanpa history
         if (r.status === 400 && attempt === 1) {
           cleanHistory.length = 0;
           continue;
