@@ -1,0 +1,38 @@
+export default async function handler(req, res) {
+  if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
+  const { email, key } = req.body || {};
+  if (!email || !key) return res.status(400).json({ error: "Email & key wajib." });
+
+  const SUPABASE_URL = process.env.SUPABASE_URL;
+  const SUPABASE_KEY = process.env.SUPABASE_SERVICE_KEY;
+  if (!SUPABASE_URL || !SUPABASE_KEY) return res.status(500).json({ error: "Supabase not configured." });
+
+  const sb = async (path, opts = {}) => {
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+      ...opts,
+      headers: { "apikey": SUPABASE_KEY, "Authorization": `Bearer ${SUPABASE_KEY}`, "Content-Type": "application/json", "Prefer": "return=representation", ...opts.headers }
+    });
+    const data = await r.json().catch(() => null);
+    return { ok: r.ok, data };
+  };
+
+  try {
+    const pk = await sb(`pending_keys?email=eq.${encodeURIComponent(email)}&key_code=eq.${encodeURIComponent(key)}&verified=eq.false&select=*`);
+    if (!pk.ok || !Array.isArray(pk.data) || !pk.data.length) return res.status(400).json({ error: "Key salah atau udah dipakai." });
+    const p = pk.data[0];
+    if (new Date(p.expires_at).getTime() < Date.now()) {
+      await sb(`pending_keys?id=eq.${p.id}`, { method: "DELETE" });
+      return res.status(400).json({ error: "Key expired. Register ulang." });
+    }
+
+    const insU = await sb("users", { method: "POST", body: JSON.stringify({ email: p.email, username: p.username, password_hash: p.password_hash, plan: "FREE", verified: true }) });
+    if (!insU.ok) return res.status(500).json({ error: "Gagal bikin akun." });
+
+    await sb(`pending_keys?id=eq.${p.id}`, { method: "DELETE" });
+
+    return res.status(200).json({
+      success: true,
+      user: { id: insU.data?.[0]?.id, email: insU.data?.[0]?.email, username: insU.data?.[0]?.username, plan: insU.data?.[0]?.plan || "FREE" }
+    });
+  } catch (e) { return res.status(500).json({ error: e.message }); }
+}
