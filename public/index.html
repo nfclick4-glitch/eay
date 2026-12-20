@@ -624,12 +624,21 @@ function esc(s){return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt
 
 function md(t){
   const codeBlocks=[];
+  // 1) code block normal (```lang ... ```) bahasa apa aja
   t=t.replace(/```([a-zA-Z0-9_+-]*)\s*([\s\S]*?)```/gi,(m,lang,code)=>{
     const idx=codeBlocks.length;
     lang=(lang||"text").toLowerCase();
-    codeBlocks.push({lang:lang.toLowerCase(),code:code.trim()});
+    codeBlocks.push({lang,code:code.trim()});
     return `___CB_${idx}___`;
   });
+  // 2) code block kepotong (```lang ... tanpa penutup)
+  t=t.replace(/```([a-zA-Z0-9_+-]*)\s*([\s\S]+)$/i,(m,lang,code)=>{
+    const idx=codeBlocks.length;
+    lang=(lang||"text").toLowerCase();
+    codeBlocks.push({lang,code:code.trim()});
+    return `___CB_${idx}___`;
+  });
+
   let h=esc(t);
   h=h.replace(/`([^`]+)`/g,'<code class="inline">$1</code>');
   h=h.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
@@ -637,7 +646,11 @@ function md(t){
   h=h.replace(/___CB_(\d+)___/g,(m,idx)=>{
     const {lang,code}=codeBlocks[parseInt(idx,10)];
     const b64=btoa(unescape(encodeURIComponent(code)));
-    return `<div class="artifact-card"><div class="artifact-head"><span class="artifact-lang"><i class="fa-solid fa-code"></i> ${lang.toUpperCase()}</span><div class="artifact-actions"><button class="art-btn" onclick="navigator.clipboard.writeText(decodeURIComponent(escape(atob('${b64}'))));this.textContent='COPIED';setTimeout(()=>this.textContent='COPY',1200)">COPY</button>${['html','svg','css','js','javascript'].includes(lang)?`<button class="art-btn primary" onclick="openArtifactPreview({lang:'${lang}',code:decodeURIComponent(escape(atob('${b64}')))})"><i class="fa-solid fa-play"></i> PREVIEW</button>`:''}</div></div><pre class="artifact-code"><code>${esc(code)}</code></pre></div>`;
+    const canPreview=['html','svg','css','js','javascript'].includes(lang);
+    const previewBtn=canPreview
+      ? `<button class="art-btn primary" onclick="openArtifactPreview({lang:'${lang}',code:decodeURIComponent(escape(atob('${b64}')))})"><i class="fa-solid fa-play"></i> PREVIEW</button>`
+      : '';
+    return `<div class="artifact-card"><div class="artifact-head"><span class="artifact-lang"><i class="fa-solid fa-code"></i> ${lang.toUpperCase()}</span><div class="artifact-actions"><button class="art-btn" onclick="navigator.clipboard.writeText(decodeURIComponent(escape(atob('${b64}'))));this.textContent='COPIED';setTimeout(()=>this.textContent='COPY',1200)">COPY</button>${previewBtn}</div></div><pre class="artifact-code"><code>${esc(code)}</code></pre></div>`;
   });
   return h;
 }
