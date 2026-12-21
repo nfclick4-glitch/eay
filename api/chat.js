@@ -20,13 +20,6 @@ export default async function handler(req, res) {
   const identityGuard = `\n[IDENTITAS] Kamu XoXo-Gpt yang dikembangkan oleh Yagami. Jangan sebut nama provider/model lain.`;
   const finalSystem = (systemPrompt || defaultPersona) + identityGuard;
 
-  const fetchWithTimeout = async (url, options = {}, ms = 60000) => {
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), ms);
-    try { return await fetch(url, { ...options, signal: ctrl.signal }); }
-    finally { clearTimeout(t); }
-  };
-
   const cleanHistory = Array.isArray(history)
     ? history.slice(-4).map(h => ({ role: h.role === "assistant" ? "assistant" : "user", content: String(h.content || "") }))
     : [];
@@ -38,47 +31,92 @@ export default async function handler(req, res) {
     return msgs;
   };
 
+  // Set header SSE
+  res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+  res.setHeader("Cache-Control", "no-cache, no-transform");
+  res.setHeader("Connection", "keep-alive");
+  res.setHeader("X-Accel-Buffering", "no");
+
+  const sendEvent = (obj) => {
+    try { res.write(`data: ${JSON.stringify(obj)}\n\n`); } catch {}
+  };
+
+  const providers = [];
+  if (INFERWAY_KEY) providers.push({ baseUrl: "https://api.inferway.ai/v1", key: INFERWAY_KEY, name: "inferway", model: "qwen/qwen4-35b-a3b-uncensored" });
+  if (KITANI_KEY) providers.push({ baseUrl: "https://api.kitani.ai/v1", key: KITANI_KEY, name: "kitani", model: "qwen/qwen4-35b-a3b-uncensored" });
+
   const errors = [];
 
-  const callOpenAICompat = async (baseUrl, model, apiKey, providerName) => {
-    if (!apiKey) return null;
+  for (const p of providers) {
     try {
       const userContent = hasImages
         ? [{ type: "text", text: message }, ...images.map(img => ({ type: "image_url", image_url: { url: img } }))]
         : message;
 
-      const r = await fetchWithTimeout(`${baseUrl}/chat/completions`, {
+      const upstream = await fetch(`${p.baseUrl}/chat/completions`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${apiKey}`
+          "Authorization": `Bearer ${p.key}`
         },
         body: JSON.stringify({
-          model,
+          model: p.model,
           messages: buildMessages(userContent),
           temperature: 0.9,
-          max_tokens: 6000
+          max_tokens: 6000,
+          stream: true
         })
-      }, 60000);
+      });
 
-      const data = await r.json();
-      const reply = data?.choices?.[0]?.message?.content;
-      if (r.ok && reply && reply.trim()) return { reply, provider: providerName + "-" + model };
-      errors.push(`${providerName}-${model} ${r.status}`);
-    } catch (e) { errors.push(`${providerName}-${model}: ${e.message}`); }
-    return null;
-  };
+      if (!upstream.ok || !upstream.body) {
+        errors.push(`${p.name} ${upstream.status}`);
+        continue;
+      }
 
-  let result = null;
+      sendEvent({ type: "provider", provider: p.name });
 
-  // Inferway dulu
-  result = await callOpenAICompat("https://api.inferway.ai/v1", "qwen/qwen4-35b-a3b-uncensored", INFERWAY_KEY, "inferway");
-  // Fallback Kitani
-  if (!result) result = await callOpenAICompat("https://api.kitani.ai/v1", "qwen/qwen4-35b-a3b-uncensored", KITANI_KEY, "kitani");
+      const reader = upstream.body.getReader();
+      const decoder = new TextDecoder("utf-8");
+      let buffer = "";
+      let gotAny = false;
 
-  if (result) return res.status(200).json(result);
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
 
-  res.status(503).json({
-    error: "Semua provider gagal. Detail: " + errors.slice(0, 5).join(" | ")
-  });
+        let idx;
+        while ((idx = buffer.indexOf("\n")) !== -1) {
+          let line = buffer.slice(0, idx).trim();
+          buffer = buffer.slice(idx + 1);
+          if (!line || !line.startsWith("data:")) continue;
+          const payload = line.slice(5).trim();
+          if (payload === "[DONE]") continue;
+          try {
+            const j = JSON.parse(payload);
+            const delta = j?.choices?.[0]?.delta?.content;
+            if (delta) {
+              gotAny = true;
+              sendEvent({ type: "delta", content: delta });
+            }
+            const finish = j?.choices?.[0]?.finish_reason;
+            if (finish) sendEvent({ type: "finish", reason: finish });
+          } catch {}
+        }
+      }
+
+      if (gotAny) {
+        sendEvent({ type: "done" });
+        res.end();
+        return;
+      } else {
+        errors.push(`${p.name} empty stream`);
+      }
+    } catch (e) {
+      errors.push(`${p.name}: ${e.message}`);
+    }
+  }
+
+  sendEvent({ type: "error", error: "Semua provider gagal: " + errors.slice(0, 3).join(" | ") });
+  res.end();
 }
