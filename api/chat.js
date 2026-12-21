@@ -15,7 +15,6 @@ export default async function handler(req, res) {
 
   const hasImages = Array.isArray(images) && images.length > 0;
 
-  // Guard identitas lebih ringkas (biar nggak bikin model defensif)
   const identityGuard = `\n\n[IDENTITAS] Kamu XoXo-Gpt yang dikembangkan oleh Yagami. Jangan sebut nama provider/model lain.`;
   const finalSystem = (systemPrompt || "You are XoXo-Gpt.") + identityGuard;
 
@@ -37,15 +36,8 @@ export default async function handler(req, res) {
     return msgs;
   };
 
-  const refusalPatterns = [
-    /i'?m sorry/i, /i can'?t help/i, /i cannot help/i, /i can'?t assist/i,
-    /i cannot assist/i, /can'?t comply/i, /won'?t help/i, /unable to help/i,
-    /maaf/i, /tidak bisa/i, /nggak bisa/i, /tidak dapat/i, /gak bisa/i,
-    /sorry,? but/i, /as an ai/i, /sebagai ai/i
-  ];
-  const isRefusal = (text) => refusalPatterns.some(rx => rx.test(String(text || "")));
-
   const errors = [];
+  const replies = []; // simpan semua balasan mentah
 
   const callInferway = async (model) => {
     if (!INFERWAY_KEY) return null;
@@ -66,10 +58,7 @@ export default async function handler(req, res) {
       const data = await r.json();
       const reply = data?.choices?.[0]?.message?.content;
       if (r.ok && reply) {
-        if (isRefusal(reply)) {
-          errors.push(`inferway-${model} refused`);
-          return null; // biar lanjut ke model berikutnya
-        }
+        replies.push({ model: "inferway-" + model, reply });
         return { reply, provider: "inferway-" + model };
       }
       errors.push(`inferway-${model} ${r.status}`);
@@ -98,10 +87,7 @@ export default async function handler(req, res) {
       const data = await r.json();
       const reply = data?.choices?.[0]?.message?.content;
       if (r.ok && reply) {
-        if (isRefusal(reply)) {
-          errors.push(`groq-${model} refused`);
-          return null;
-        }
+        replies.push({ model: "groq-" + model, reply });
         return { reply, provider: "groq-" + model };
       }
       errors.push(`groq-${model} ${r.status}`);
@@ -109,13 +95,13 @@ export default async function handler(req, res) {
     return null;
   };
 
+  // Ganti: prioritas Inferway, tetap kumpulin semua balasan
   let result = null;
 
   if (hasImages) {
     result = await callGroq("qwen/qwen3.8-27b", true);
     if (!result) result = await callInferway("qwen/qwen4-35b-a3b-uncensored");
   } else {
-    // Teks: coba semua model Inferway dulu, kalau nolak lanjut ke berikutnya
     result = await callInferway("qwen/qwen4-35b-a3b-uncensored");
     if (!result) result = await callInferway("inferway/qwen3.8-27b-uncensored");
     if (!result) result = await callGroq("openai/gpt-oss-120b", false);
@@ -124,7 +110,13 @@ export default async function handler(req, res) {
 
   if (result) return res.status(200).json(result);
 
+  // Kalau semua gagal/nolak, tetap tampilkan balasan mentah biar kelihatan
+  if (replies.length) {
+    const combined = replies.map(r => `[${r.model}]\n${r.reply}`).join("\n\n---\n\n");
+    return res.status(200).json({ reply: combined, provider: "raw-refusals" });
+  }
+
   res.status(503).json({
-    error: "Semua model nolak/gagal. Detail: " + errors.slice(0, 5).join(" | ")
+    error: "Semua model gagal. Detail: " + errors.slice(0, 5).join(" | ")
   });
 }
