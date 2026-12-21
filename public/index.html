@@ -291,6 +291,11 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
   .modal{margin:0 auto}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+
+/* Fix textarea System Prompt di Settings */
+#sys-prompt{height:auto !important;min-height:140px;padding:10px 12px;line-height:1.5;resize:vertical;font-family:Inter,system-ui,sans-serif}
+#settings-modal textarea.sinput{height:auto !important;min-height:140px;padding:10px 12px;line-height:1.5}
+
 </style>
 </head>
 <body>
@@ -409,7 +414,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
             <button class="cbtn"><i class="fa-solid fa-brain"></i> <span>Reasoning</span></button>
           </div>
           <div class="cright">
-            <button class="send" id="send"><i class="fa-solid fa-arrow-up"></i></button>
+            <button class="send" id="send" onclick="sendMessage()"><i class="fa-solid fa-arrow-up"></i></button>
           </div>
         </div>
       </div>
@@ -1010,6 +1015,19 @@ function resetSystemPrompt(){localStorage.removeItem("xoxo_system_prompt");const
     enterApp();
   }catch{clearToken();authMode("login")}
 })();
+
+// Safety: pastiin tombol send ke-attach ke sendMessage
+try{
+  const sb = document.getElementById("send");
+  if(sb && !sb.onclick){ sb.onclick = function(){ sendMessage(); }; }
+  const msgEl = document.getElementById("message");
+  if(msgEl){
+    msgEl.addEventListener("keydown", function(e){
+      if(e.key==="Enter" && !e.shiftKey){ e.preventDefault(); sendMessage(); }
+    });
+  }
+}catch(e){ console.warn("send hook:", e); }
+
 </script>
 
 <div class="overlay" id="forgot-modal" onclick="closeOverlay(event)">
