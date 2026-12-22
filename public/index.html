@@ -369,6 +369,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
       <div class="nav-row" onclick="openModal('prompt-modal')"><i class="fa-solid fa-layer-group"></i> Prompt Library</div>
       <div class="nav-row" onclick="openModal('shortcut-modal')"><i class="fa-solid fa-keyboard"></i> Shortcuts</div>
       <div class="nav-row" onclick="openModal('settings-modal')"><i class="fa-solid fa-gear"></i> Settings</div>
+      <div class="nav-row" onclick="openModal('redeem-modal')"><i class="fa-solid fa-ticket"></i> Redeem Code</div>
     </div>
     <div class="upgrade-card"><h4><i class="fa-solid fa-crown"></i> Upgrade to Pro</h4><p>Unlock unlimited messages and priority responses.</p><button class="btn" onclick="openModal('plans-modal')">Upgrade today</button></div>
     <div class="sb-foot"><div class="avatar" id="av">X</div><div class="who"><div class="n" id="uname">XoXo</div><div class="p" id="uplan">FREE PLAN</div></div><button class="icon-btn" onclick="logout()" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></button></div>
@@ -598,9 +599,48 @@ function md(t){
 function openArtifactPreview(art){
   const modal=$("artifact-modal"),frame=$("artifact-frame"),title=$("artifact-title");
   let html="";
-  if(art.lang==="html"||art.lang==="svg"){html=art.lang==="svg"?`<html><body style="margin:0;display:grid;place-items:center;height:100vh;background:#0b0614">${art.code}</body></html>`:art.code}
-  else if(art.lang==="css"){html=`<html><head><style>${art.code}</style></head><body style="font-family:Inter,sans-serif;padding:20px;background:#0b0614;color:#fff"><h1>CSS Preview</h1><p>Sample content.</p><button>Sample</button></body></html>`}
-  else{html=`<html><body style="font-family:monospace;padding:20px;background:#0b0614;color:#d8b4fe"><h3>JS Console</h3><pre id="out"></pre><script>(function(){const log=(...a)=>{document.getElementById('out').textContent+=a.join(' ')+'\\n'};console.log=log;try{${art.code}}catch(e){log('ERROR:',e.message)}})();<\/script></body></html>`}
+  if(art.lang==="html"||art.lang==="svg"){html=art.lang==="svg"?`<html><body style="margin:0;display:grid;place-items:center;height:100vh;background:#0b0614">${art.code}
+<div class="overlay" id="redeem-modal" onclick="closeOverlay(event)">
+  <div class="modal" style="max-width:420px">
+    <div class="mhead2"><h2>Redeem Code</h2><button class="icon-btn" onclick="closeModal('redeem-modal')"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <div class="sfield"><label class="slabel">Kode Redeem</label><input type="text" class="sinput" id="redeem-code" placeholder="Vynxxxxxxxx"></div>
+      <div id="redeem-msg" class="msg-status hidden" style="margin-bottom:10px"></div>
+      <button class="btn btn-full" onclick="submitRedeem()">Tukar Kode</button>
+      <p style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.6">Dapetin kode dari channel <b>@YagamiVynex</b> atau bot <b>@Cekiotpx_bot</b>.</p>
+    </div>
+  </div>
+</div>
+
+</body></html>`:art.code}
+  else if(art.lang==="css"){html=`<html><head><style>${art.code}</style></head><body style="font-family:Inter,sans-serif;padding:20px;background:#0b0614;color:#fff"><h1>CSS Preview</h1><p>Sample content.</p><button>Sample</button>
+<div class="overlay" id="redeem-modal" onclick="closeOverlay(event)">
+  <div class="modal" style="max-width:420px">
+    <div class="mhead2"><h2>Redeem Code</h2><button class="icon-btn" onclick="closeModal('redeem-modal')"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <div class="sfield"><label class="slabel">Kode Redeem</label><input type="text" class="sinput" id="redeem-code" placeholder="Vynxxxxxxxx"></div>
+      <div id="redeem-msg" class="msg-status hidden" style="margin-bottom:10px"></div>
+      <button class="btn btn-full" onclick="submitRedeem()">Tukar Kode</button>
+      <p style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.6">Dapetin kode dari channel <b>@YagamiVynex</b> atau bot <b>@Cekiotpx_bot</b>.</p>
+    </div>
+  </div>
+</div>
+
+</body></html>`}
+  else{html=`<html><body style="font-family:monospace;padding:20px;background:#0b0614;color:#d8b4fe"><h3>JS Console</h3><pre id="out"></pre><script>(function(){const log=(...a)=>{document.getElementById('out').textContent+=a.join(' ')+'\\n'};console.log=log;try{${art.code}}catch(e){log('ERROR:',e.message)}})();<\/script>
+<div class="overlay" id="redeem-modal" onclick="closeOverlay(event)">
+  <div class="modal" style="max-width:420px">
+    <div class="mhead2"><h2>Redeem Code</h2><button class="icon-btn" onclick="closeModal('redeem-modal')"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <div class="sfield"><label class="slabel">Kode Redeem</label><input type="text" class="sinput" id="redeem-code" placeholder="Vynxxxxxxxx"></div>
+      <div id="redeem-msg" class="msg-status hidden" style="margin-bottom:10px"></div>
+      <button class="btn btn-full" onclick="submitRedeem()">Tukar Kode</button>
+      <p style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.6">Dapetin kode dari channel <b>@YagamiVynex</b> atau bot <b>@Cekiotpx_bot</b>.</p>
+    </div>
+  </div>
+</div>
+
+</body></html>`}
   title.textContent=`${art.lang.toUpperCase()} Preview`;frame.srcdoc=html;modal.classList.add("on");
 }
 function closeArtifact(){$("artifact-modal").classList.remove("on");$("artifact-frame").srcdoc=""}
@@ -1003,6 +1043,35 @@ if(sysPromptEl){
 }
 function resetSystemPrompt(){localStorage.removeItem("xoxo_system_prompt");const el=$("sys-prompt");if(el)el.value=PERSONAS.raw}
 
+
+async function submitRedeem(){
+  const codeEl=$("redeem-code"),msgEl=$("redeem-msg");
+  const code=(codeEl?.value||"").trim();
+  if(!code){if(msgEl){msgEl.textContent="Kode wajib diisi.";msgEl.classList.remove("hidden","ok")}return}
+  try{
+    const r=await apiFetch("/redeem",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code})}).then(r=>r.json());
+    if(r.error){if(msgEl){msgEl.textContent=r.error;msgEl.classList.remove("hidden","ok")}return}
+    if(msgEl){msgEl.textContent=r.message||"Kode berhasil ditukar!";msgEl.classList.add("ok");msgEl.classList.remove("hidden")}
+    // refresh quota dari DB
+    await refreshQuotaFromDB();
+    setTimeout(()=>{closeModal("redeem-modal");codeEl.value="";msgEl.classList.add("hidden")},1200);
+  }catch(e){if(msgEl){msgEl.textContent="Error: "+e.message;msgEl.classList.remove("hidden","ok")}}
+}
+
+async function refreshQuotaFromDB(){
+  try{
+    const r=await apiFetch("/me",{method:"GET"}).then(r=>r.json());
+    if(r.user){
+      currentUser=r.user;
+      // update quota UI dari DB (kalau ada quota_limit & quota_used)
+      const limit = r.user.quota_limit || 5;
+      const used = (r.user.quota_date === new Date().toISOString().slice(0,10)) ? (r.user.quota_used || 0) : 0;
+      const remaining = Math.max(0, limit - used);
+      const qt=$("quota-text"); if(qt) qt.textContent = isUnlimited() ? "∞/∞" : `${remaining}/${limit}`;
+    }
+  }catch{}
+}
+
 (async function boot(){
   applySavedPrefs();updateQuotaUI();
   const token=getToken();
@@ -1041,5 +1110,18 @@ try{
     </div>
   </div>
 </div>
+
+<div class="overlay" id="redeem-modal" onclick="closeOverlay(event)">
+  <div class="modal" style="max-width:420px">
+    <div class="mhead2"><h2>Redeem Code</h2><button class="icon-btn" onclick="closeModal('redeem-modal')"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mbody">
+      <div class="sfield"><label class="slabel">Kode Redeem</label><input type="text" class="sinput" id="redeem-code" placeholder="Vynxxxxxxxx"></div>
+      <div id="redeem-msg" class="msg-status hidden" style="margin-bottom:10px"></div>
+      <button class="btn btn-full" onclick="submitRedeem()">Tukar Kode</button>
+      <p style="font-size:11px;color:var(--muted);margin-top:10px;line-height:1.6">Dapetin kode dari channel <b>@YagamiVynex</b> atau bot <b>@Cekiotpx_bot</b>.</p>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
