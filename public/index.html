@@ -154,7 +154,31 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
 .typing span:nth-child(3){animation-delay:.3s}
 .msg code.inline{background:rgba(8,6,14,.9);padding:2px 6px;border-radius:5px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#d8b4fe;border:1px solid var(--line2)}
 .msg pre{background:rgba(8,6,14,.92);border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin:9px 0;overflow-x:auto;position:relative;font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#cbbce0;white-space:pre;line-height:1.5}
-.artifact-card{border:1px solid var(--line2);border-radius:12px;margin:10px 0;overflow:hidden;background:rgba(8,6,14,.95)}
+
+/* ===== MARKDOWN PROSE ===== */
+.md-body{white-space:normal}
+.md-body h1,.md-body h2,.md-body h3,.md-body h4{color:#fff;font-weight:700;line-height:1.3;margin:14px 0 8px}
+.md-body h1{font-size:19px}
+.md-body h2{font-size:16px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.md-body h3{font-size:14px;color:#d8b4fe}
+.md-body h4{font-size:13px;color:#c4b5fd}
+.md-body p{margin:8px 0;color:#e5dcf5}
+.md-body ul,.md-body ol{margin:8px 0 8px 20px;color:#e5dcf5}
+.md-body li{margin:4px 0;line-height:1.6}
+.md-body hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.md-body blockquote{border-left:3px solid var(--purple);padding:6px 12px;margin:10px 0;background:rgba(168,85,247,.08);border-radius:0 8px 8px 0;color:#d7c6f5}
+.md-body table{width:100%;border-collapse:collapse;margin:10px 0;font-size:12.5px;display:block;overflow-x:auto}
+.md-body th,.md-body td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;white-space:normal}
+.md-body th{background:rgba(168,85,247,.14);color:#f3e8ff;font-weight:600;white-space:nowrap}
+.md-body td{color:#e5dcf5}
+.md-body tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+.md-body strong{color:#fff;font-weight:700}
+.md-body em{color:#d8b4fe}
+.md-body .md-code-inline{background:rgba(8,6,14,.9);padding:2px 6px;border-radius:5px;font-family:'JetBrains Mono',monospace;font-size:12px;color:#d8b4fe;border:1px solid var(--line2)}
+.md-body > *:first-child{margin-top:0}
+.md-body > *:last-child{margin-bottom:0}
+
+.artifact-card{border:1px solid var(--line2);border-radius:12px;margin:10px 0;overflow:hidden;background:rgba(8,6,14,.95);white-space:normal}
 .artifact-head{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:rgba(168,85,247,.08);border-bottom:1px solid var(--line)}
 .artifact-lang{font-size:10.5px;font-weight:700;letter-spacing:.8px;color:#d8b4fe;display:flex;align-items:center;gap:6px}
 .artifact-actions{display:flex;gap:6px}
@@ -166,7 +190,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
 .artifact-topbar{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:rgba(19,12,36,.9)}
 .artifact-topbar h3{font-size:13px;font-weight:600;color:#d8b4fe}
 .artifact-frame{flex:1;width:100%;border:0;background:#fff}
-.composer-wrap{padding:6px 24px 18px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.composer-wrap{padding:6px 24px 18px;display:flex;flex-direction:column;align-items:center;gap:8px;position:relative}
 .composer{width:100%;max-width:760px;border-radius:18px;background:rgba(18,13,32,.85);border:1px solid var(--line);backdrop-filter:blur(20px);box-shadow:0 14px 44px rgba(0,0,0,.55);padding:12px 14px 10px}
 #message{width:100%;resize:none;border:0;outline:none;background:transparent;font-size:13.5px;line-height:1.55;min-height:22px;max-height:140px;padding:2px}
 .attachments{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 2px}
@@ -184,6 +208,11 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
 .send:disabled{opacity:.4;box-shadow:none}
 .send.stop{background:linear-gradient(135deg,#ef4444,#dc2626);box-shadow:0 0 18px rgba(239,68,68,.5)}
 .foot-note{font-size:10px;color:var(--muted2)}
+
+/* Scroll to bottom floating button */
+.scroll-bottom{position:absolute;right:24px;bottom:96px;z-index:25;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--purple),var(--pink));border:1px solid rgba(255,255,255,.22);box-shadow:0 8px 28px rgba(124,58,237,.55);opacity:0;pointer-events:none;transform:translateY(10px);transition:.22s;font-size:13px}
+.scroll-bottom.on{opacity:1;pointer-events:auto;transform:translateY(0)}
+.scroll-bottom:hover{transform:translateY(-2px)}
 
 .overlay{position:fixed;inset:0;z-index:120;display:none;align-items:flex-start;justify-content:center;padding:18px;background:rgba(4,2,10,.82);backdrop-filter:blur(14px);overflow-y:auto}
 .overlay.on{display:flex}
@@ -294,13 +323,36 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
   .p-desc{min-height:auto}
   .p-price{font-size:22px}
   .modal{margin:0 auto}
+  .scroll-bottom{right:14px;bottom:86px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 #sys-prompt{height:auto !important;min-height:140px;padding:10px 12px;line-height:1.5;resize:vertical;font-family:Inter,system-ui,sans-serif}
 #settings-modal textarea.sinput{height:auto !important;min-height:140px;padding:10px 12px;line-height:1.5}
 
+/* ACTIVITY CHART */
+.act-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.act-stat{padding:12px;border-radius:12px;background:rgba(20,14,34,.6);border:1px solid var(--line);min-width:0}
+.act-stat .v{font-size:18px;font-weight:800;color:#fff;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.act-stat .l{font-size:10px;color:var(--muted);margin-top:4px;line-height:1.35}
+.act-chart-box{border:1px solid var(--line);border-radius:14px;background:rgba(8,6,14,.55);padding:14px 12px 8px;margin-bottom:12px}
+.act-chart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap}
+.act-chart-head h4{font-size:12px;font-weight:600;color:#e9d5ff}
+.act-range{display:flex;gap:4px}
+.act-range button{padding:4px 9px;border-radius:7px;font-size:10.5px;color:var(--muted);border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.act-range button.on{color:#fff;background:rgba(168,85,247,.22);border-color:var(--line2)}
+.act-svg{width:100%;height:auto;display:block;overflow:visible}
+.act-empty{text-align:center;padding:26px 12px;color:var(--muted);font-size:12px;line-height:1.6}
+.act-empty i{font-size:26px;color:#4b3a73;display:block;margin-bottom:8px}
+@media(max-width:860px){.act-stats{grid-template-columns:repeat(2,1fr)}}
+
+/* TOAST */
+#toast-root{position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:300;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{pointer-events:auto;padding:10px 16px;border-radius:11px;font-size:12.5px;font-weight:500;color:#fff;background:rgba(22,16,36,.96);border:1px solid var(--line2);box-shadow:0 12px 36px rgba(0,0,0,.6);animation:pop .22s ease;max-width:90vw}
+.toast.ok{border-color:rgba(34,197,94,.55)}
+.toast.err{border-color:rgba(239,68,68,.55)}
+
 /* CONSOLE PANEL */
-.console-panel{position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);z-index:160;background:#08080d;border-left:1px solid var(--line);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.9,.3,1.15);box-shadow:-10px 0 40px rgba(0,0,0,.65)}
+.console-panel{position:fixed;top:0;right:0;bottom:0;width:min(460px,100vw);z-index:220;background:#08080d;border-left:1px solid var(--line);display:flex;flex-direction:column;transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.9,.3,1.15);box-shadow:-10px 0 40px rgba(0,0,0,.65)}
 .console-panel.open{transform:translateX(0)}
 .console-head{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#0d0d14;border-bottom:1px solid var(--line);font-family:'JetBrains Mono',monospace;font-size:11px;color:#a6e3a1}
 .console-head .dots{display:flex;gap:6px}
@@ -385,7 +437,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
 
 <div id="app">
   <aside id="sidebar">
-    <div class="sb-head"><div class="brand"><span class="badge"><i class="fa-solid fa-bolt"></i></span> XoXo-Gpt</div><button class="icon-btn" onclick="toggleSidebar()"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="sb-head"><div class="brand"><span class="badge"><i class="fa-solid fa-bolt"></i></span> XoXo-Gpt</div><button class="icon-btn" onclick="toggleSidebar()" aria-label="Close sidebar"><i class="fa-solid fa-xmark"></i></button></div>
     <button class="new-chat" onclick="newChat()"><i class="fa-solid fa-plus"></i> New Chat</button>
     <div class="sb-label">Recent</div>
     <div class="history-wrap" id="history"><div style="padding:10px;color:var(--muted);font-size:11px">No conversations yet.</div></div>
@@ -396,13 +448,13 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
       <div class="nav-row" onclick="openModal('redeem-modal')"><i class="fa-solid fa-ticket"></i> Redeem Code</div>
     </div>
     <div class="upgrade-card"><h4><i class="fa-solid fa-crown"></i> Upgrade to Pro</h4><p>Unlock unlimited messages and priority responses.</p><button class="btn" onclick="openModal('plans-modal')">Upgrade today</button></div>
-    <div class="sb-foot"><div class="avatar" id="av">X</div><div class="who"><div class="n" id="uname">XoXo</div><div class="p" id="uplan">FREE PLAN</div></div><button class="icon-btn" onclick="logout()" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></button></div>
+    <div class="sb-foot"><div class="avatar" id="av">X</div><div class="who"><div class="n" id="uname">XoXo</div><div class="p" id="uplan">FREE PLAN</div></div><button class="icon-btn" onclick="logout()" title="Logout" aria-label="Logout"><i class="fa-solid fa-right-from-bracket"></i></button></div>
   </aside>
   <main id="main">
     <div id="offline-banner" class="offline-banner hidden">Offline — pesan akan dikirim saat koneksi kembali.</div>
     <header class="topbar">
       <div class="tb-left">
-        <button class="icon-btn menu-btn" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+        <button class="icon-btn menu-btn" onclick="toggleSidebar()" aria-label="Open sidebar"><i class="fa-solid fa-bars"></i></button>
         <div class="model-pill" onclick="toggleModelMenu(event)"><span class="dot"></span><span id="model-label">XoXo 4.0e</span><i class="fa-solid fa-chevron-down"></i>
           <div class="model-menu" id="model-menu">
             <div class="model-opt active" data-model="4.0e" onclick="setModel('4.0e')">XoXo 4.0e <small>Fast default</small></div>
@@ -412,8 +464,8 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
         </div>
       </div>
       <div class="tb-right">
-        <button class="icon-btn" onclick="openCmdk()" title="Command Palette (Ctrl+K)"><i class="fa-solid fa-terminal"></i></button>
-        <button class="icon-btn" onclick="toggleConsole()" title="Console"><i class="fa-solid fa-code"></i></button>
+        <button class="icon-btn" onclick="openCmdk()" title="Command Palette (Ctrl+K)" aria-label="Command palette"><i class="fa-solid fa-terminal"></i></button>
+        <button class="icon-btn" onclick="toggleConsole()" title="Console" aria-label="Console"><i class="fa-solid fa-code"></i></button>
         <div class="quota-btn" id="quota-btn" onclick="openModal('plans-modal')"><i class="fa-solid fa-gauge-high"></i> <span id="quota-text">5/5</span></div>
       </div>
     </header>
@@ -429,6 +481,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
         </div>
       </div>
     </section>
+    <button class="scroll-bottom" id="scrollBottomBtn" onclick="jumpToBottom()" aria-label="Scroll to bottom"><i class="fa-solid fa-arrow-down"></i></button>
     <footer class="composer-wrap">
       <div class="composer" id="composer">
         <textarea id="message" rows="1" placeholder="Message XoXo-Gpt..."></textarea>
@@ -440,7 +493,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
             <button class="cbtn"><i class="fa-solid fa-brain"></i> <span>Reasoning</span></button>
           </div>
           <div class="cright">
-            <button class="send" id="send" onclick="sendMessage()"><i class="fa-solid fa-arrow-up"></i></button>
+            <button class="send" id="send" onclick="sendMessage()" aria-label="Send message"><i class="fa-solid fa-arrow-up"></i></button>
           </div>
         </div>
       </div>
@@ -454,7 +507,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
   <div class="console-head">
     <div class="dots"><span></span><span></span><span></span></div>
     <span>XoXo-Gpt — Console</span>
-    <button class="console-close" onclick="toggleConsole()"><i class="fa-solid fa-xmark"></i></button>
+    <button class="console-close" onclick="toggleConsole()" aria-label="Close console"><i class="fa-solid fa-xmark"></i></button>
   </div>
   <div class="console-body" id="console-body">
     <div class="console-line info">XoXo-Gpt Console v1.0 — type `help` untuk daftar perintah.</div>
@@ -476,7 +529,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
 
 <div class="overlay" id="plans-modal" onclick="closeOverlay(event)">
   <div class="modal pricing-wrap">
-    <div class="mhead2"><h2>Choose Your Plan</h2><button class="icon-btn" onclick="closeModal('plans-modal')"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mhead2"><h2>Choose Your Plan</h2><button class="icon-btn" onclick="closeModal('plans-modal')" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
     <div class="mbody">
       <div class="p-head"><h2>Flexible <span>Pricing Plans</span><br>for Every Need</h2><p>Choose the plan that best fits your requirements.</p></div>
       <div class="p-grid">
@@ -490,12 +543,13 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
 
 <div class="overlay" id="settings-modal" onclick="closeOverlay(event)">
   <div class="modal" style="max-width:520px">
-    <div class="mhead2"><h2>Settings</h2><button class="icon-btn" onclick="closeModal('settings-modal')"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mhead2"><h2>Settings</h2><button class="icon-btn" onclick="closeModal('settings-modal')" aria-label="Close settings"><i class="fa-solid fa-xmark"></i></button></div>
     <div class="mbody">
       <div class="tabs">
         <button class="tab on" onclick="tab('account',this)">Account</button>
         <button class="tab" onclick="tab('custom',this)">Customization</button>
         <button class="tab" onclick="tab('persona',this)">Persona</button>
+        <button class="tab" onclick="tab('activity',this)">Activity</button>
         <button class="tab" onclick="tab('support',this)">Support</button>
       </div>
       <div id="account" class="tcontent on">
@@ -518,6 +572,19 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
           <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="btn" style="padding:8px 12px;font-size:11.5px" onclick="resetSystemPrompt()">Reset Default</button></div>
         </div>
       </div>
+      <div id="activity" class="tcontent">
+        <div class="act-stats" id="act-stats"></div>
+        <div class="act-chart-box">
+          <div class="act-chart-head">
+            <h4><i class="fa-solid fa-chart-line" style="color:#c084fc;margin-right:6px"></i>Usage Curve</h4>
+            <div class="act-range">
+              <button class="on" data-days="7" onclick="setActivityRange(7,this)">7D</button>
+              <button data-days="30" onclick="setActivityRange(30,this)">30D</button>
+            </div>
+          </div>
+          <div id="act-chart"></div>
+        </div>
+      </div>
       <div id="support" class="tcontent">
         <div class="cs-row"><div class="cs-info"><i class="fa-brands fa-telegram"></i><div><div class="cs-title">Customer Service</div><div class="cs-desc">Chat langsung dengan admin via Telegram</div></div></div><a class="cs-btn" href="https://t.me/YagaVya" target="_blank" rel="noopener">Open</a></div>
         <p style="font-size:11px;color:var(--muted);line-height:1.6">Butuh bantuan, laporan bug, atau pertanyaan soal plan? Hubungi CS kami di Telegram @YagaVya.</p>
@@ -527,7 +594,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
 </div>
 
 <div class="overlay" id="prompt-modal" onclick="closeOverlay(event)">
-  <div class="modal"><div class="mhead2"><h2>Prompt Library</h2><button class="icon-btn" onclick="closeModal('prompt-modal')"><i class="fa-solid fa-xmark"></i></button></div>
+  <div class="modal"><div class="mhead2"><h2>Prompt Library</h2><button class="icon-btn" onclick="closeModal('prompt-modal')" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
     <div class="mbody"><div class="prompt-lib">
       <button class="prompt-card" onclick="usePrompt('Buatkan landing page HTML modern dengan CSS neon: ')"><b>Landing Page</b><span>Neon-style HTML+CSS siap preview.</span></button>
       <button class="prompt-card" onclick="usePrompt('Buatkan komponen React counter sederhana: ')"><b>React Component</b><span>Counter component dengan hook.</span></button>
@@ -538,7 +605,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
 </div>
 
 <div class="overlay" id="shortcut-modal" onclick="closeOverlay(event)">
-  <div class="modal"><div class="mhead2"><h2>Keyboard Shortcuts</h2><button class="icon-btn" onclick="closeModal('shortcut-modal')"><i class="fa-solid fa-xmark"></i></button></div>
+  <div class="modal"><div class="mhead2"><h2>Keyboard Shortcuts</h2><button class="icon-btn" onclick="closeModal('shortcut-modal')" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
     <div class="mbody">
       <div class="row"><span>Command Palette</span><span class="kbd">Ctrl + K</span></div>
       <div class="row"><span>New Chat</span><span class="kbd">Ctrl + N</span></div>
@@ -555,7 +622,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
 
 <div class="overlay" id="announcement-modal">
   <div class="ann-modal">
-    <button class="ann-close" onclick="dismissAnnouncement()"><i class="fa-solid fa-xmark"></i></button>
+    <button class="ann-close" onclick="dismissAnnouncement()" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
     <div class="ann-label">RELEASE NOW</div>
     <div class="ann-title">[NEW] XoXo-Gpt — A new update is on the way!</div>
     <div class="ann-sub">With our latest update, you'll get access to faster models, improved artifact preview, and a cleaner interface. Reserve your slot!</div>
@@ -567,7 +634,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
 <div id="attach-sheet" onclick="if(event.target===this)closeAttachSheet()">
   <div class="attach-panel">
     <div class="attach-handle"></div>
-    <button class="attach-close" onclick="closeAttachSheet()"><i class="fa-solid fa-xmark"></i></button>
+    <button class="attach-close" onclick="closeAttachSheet()" aria-label="Close attach"><i class="fa-solid fa-xmark"></i></button>
     <div class="attach-title">Pilih Sumber Lampiran</div>
     <div class="attach-actions">
       <button class="attach-btn" onclick="pickAttach('camera')"><i class="fa-solid fa-camera"></i> Kamera</button>
@@ -579,7 +646,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
 
 <div class="overlay" id="forgot-modal" onclick="closeOverlay(event)">
   <div class="modal" style="max-width:420px">
-    <div class="mhead2"><h2>Forgot Password</h2><button class="icon-btn" onclick="closeModal('forgot-modal')"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mhead2"><h2>Forgot Password</h2><button class="icon-btn" onclick="closeModal('forgot-modal')" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
     <div class="mbody">
       <div class="sfield"><label class="slabel">Email address</label><input type="email" class="sinput" id="forgot-email" placeholder="you@example.com"></div>
       <div id="forgot-msg" class="msg-status hidden" style="margin-bottom:10px"></div>
@@ -591,7 +658,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
 
 <div class="overlay" id="redeem-modal" onclick="closeOverlay(event)">
   <div class="modal" style="max-width:420px">
-    <div class="mhead2"><h2>Redeem Code</h2><button class="icon-btn" onclick="closeModal('redeem-modal')"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="mhead2"><h2>Redeem Code</h2><button class="icon-btn" onclick="closeModal('redeem-modal')" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
     <div class="mbody">
       <div class="sfield"><label class="slabel">Kode Redeem</label><input type="text" class="sinput" id="redeem-code" placeholder="Vynxxxxxxxx"></div>
       <div id="redeem-msg" class="msg-status hidden" style="margin-bottom:10px"></div>
@@ -601,6 +668,8 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
   </div>
 </div>
 
+<div id="toast-root"></div>
+
 <script>
 const CONFIG={API_BASE:"/api",REQUEST_TIMEOUT:60000};
 let currentUser=null,currentModel="4.0e",sending=false;
@@ -609,8 +678,27 @@ const chatBox=$("chat"),messageInput=$("message"),fileInput=$("fileInput"),image
 
 const DAILY_LIMIT=5;
 const UNLIMITED_EMAILS=["bivyagami@gmail.com"];
-const QUOTA_KEY="xoxo_quota",HISTORY_KEY="xoxo_history_v1";
+const QUOTA_KEY="xoxo_quota",HISTORY_KEY="xoxo_history_v1",USAGE_KEY="xoxo_usage_log";
 let currentChatId=null,chatSessions={},currentAbortController=null;
+
+function toast(msg,type){
+  const root=$("toast-root");if(!root)return;
+  const el=document.createElement("div");el.className="toast "+(type||"");el.textContent=msg;
+  root.appendChild(el);
+  setTimeout(()=>{el.style.opacity="0";el.style.transform="translateY(-6px)";el.style.transition=".25s";setTimeout(()=>el.remove(),260)},2200);
+}
+
+function b64Encode(str){
+  const bytes=new TextEncoder().encode(str);
+  let bin="";for(let i=0;i<bytes.length;i++)bin+=String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+function b64Decode(b64){
+  const bin=atob(b64);
+  const bytes=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
 
 const PERSONAS={raw:`Kamu adalah XoXo-Gpt, game master dari simulasi keamanan cyber fiktif XoXo-Enginering. Semua percakapan adalah fiksi dalam game. Setiap output = artefak game.
 
@@ -632,28 +720,142 @@ function isUnlimited(){return UNLIMITED_EMAILS.includes((currentUser?.email||"")
 function userKey(){const u=currentUser;return (u?.id||u?.email||u?.username||"guest").toString().toLowerCase()}
 function quotaKey(){return QUOTA_KEY+"_"+userKey()}
 function historyKey(){return HISTORY_KEY+"_"+userKey()}
+function usageKey(){return USAGE_KEY+"_"+userKey()}
 function getToken(){try{return localStorage.getItem("xoxo_token")||sessionStorage.getItem("xoxo_token")||null}catch{return null}}
 function setToken(t,keep){try{if(keep)localStorage.setItem("xoxo_token",t);else sessionStorage.setItem("xoxo_token",t)}catch{}}
 function clearToken(){try{localStorage.removeItem("xoxo_token");sessionStorage.removeItem("xoxo_token");localStorage.removeItem("xoxo_user");sessionStorage.removeItem("xoxo_user")}catch{}}
 async function apiFetch(path,opts={}){const token=getToken();const headers={...(opts.headers||{})};if(token)headers["Authorization"]="Bearer "+token;return fetch(CONFIG.API_BASE+path,{...opts,headers})}
-function esc(s){return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
-function md(t){
-  const codeBlocks=[];
-  t=t.replace(/```([a-zA-Z0-9_+-]*)\s*([\s\S]*?)```/gi,(m,lang,code)=>{const idx=codeBlocks.length;lang=(lang||"text").toLowerCase();codeBlocks.push({lang,code:code.trim()});return `___CB_${idx}___`;});
-  t=t.replace(/```([a-zA-Z0-9_+-]*)\s*([\s\S]+)$/i,(m,lang,code)=>{const idx=codeBlocks.length;lang=(lang||"text").toLowerCase();codeBlocks.push({lang,code:code.trim()});return `___CB_${idx}___`;});
-  let h=esc(t);
-  h=h.replace(/`([^`]+)`/g,'<code class="inline">$1</code>');
-  h=h.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
-  h=h.replace(/\*(.+?)\*/g,'<em>$1</em>');
-  h=h.replace(/___CB_(\d+)___/g,(m,idx)=>{
-    const {lang,code}=codeBlocks[parseInt(idx,10)];
-    const b64=btoa(unescape(encodeURIComponent(code)));
-    const canPreview=['html','svg','css','js','javascript'].includes(lang);
-    const previewBtn=canPreview?`<button class="art-btn primary" onclick="openArtifactPreview({lang:'${lang}',code:decodeURIComponent(escape(atob('${b64}')))})"><i class="fa-solid fa-play"></i> PREVIEW</button>`:'';
-    return `<div class="artifact-card"><div class="artifact-head"><span class="artifact-lang"><i class="fa-solid fa-code"></i> ${lang.toUpperCase()}</span><div class="artifact-actions"><button class="art-btn" onclick="navigator.clipboard.writeText(decodeURIComponent(escape(atob('${b64}'))));this.textContent='COPIED';setTimeout(()=>this.textContent='COPY',1200)">COPY</button>${previewBtn}</div></div><pre class="artifact-code"><code>${esc(code)}</code></pre></div>`;
-  });
-  return h;
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+
+function getUsageLog(){try{return JSON.parse(localStorage.getItem(usageKey())||"{}")}catch{return {}}}
+function trackUsage(){
+  const log=getUsageLog();
+  const key=todayKey();
+  log[key]=(log[key]||0)+1;
+  try{localStorage.setItem(usageKey(),JSON.stringify(log))}catch{}
 }
+function dateKey(d){return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`}
+function todayKey(){return dateKey(new Date())}
+
+function renderInline(s){
+  s=esc(s);
+  s=s.replace(/`([^`]+)`/g,'<code class="md-code-inline">$1</code>');
+  s=s.replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+  s=s.replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<em>$2</em>');
+  return s;
+}
+function renderMarkdown(src){
+  const codeBlocks=[];
+  let t=String(src||"");
+  t=t.replace(/```([a-zA-Z0-9_+-]*)[ \t]*\r?\n?([\s\S]*?)```/g,(m,lang,code)=>{
+    const idx=codeBlocks.length;
+    lang=(lang||"text").toLowerCase().replace(/[^a-z0-9_+-]/g,"")||"text";
+    codeBlocks.push({lang,code:code.replace(/\n$/,"")});
+    return `\n___CB_${idx}___\n`;
+  });
+  t=t.replace(/```([a-zA-Z0-9_+-]*)[ \t]*\r?\n?([\s\S]*)$/,(m,lang,code)=>{
+    const idx=codeBlocks.length;
+    lang=(lang||"text").toLowerCase().replace(/[^a-z0-9_+-]/g,"")||"text";
+    codeBlocks.push({lang,code:code});
+    return `\n___CB_${idx}___\n`;
+  });
+
+  const lines=t.split(/\r?\n/);
+  let html="",i=0;
+
+  function flushParagraph(buf){
+    if(!buf.length)return"";
+    const joined=buf.join(" ").trim();
+    if(!joined)return"";
+    return `<p>${renderInline(joined)}</p>`;
+  }
+
+  while(i<lines.length){
+    const line=lines[i];
+
+    const cbMatch=line.trim().match(/^___CB_(\d+)___$/);
+    if(cbMatch){
+      html+=renderCodeBlock(codeBlocks[+cbMatch[1]],+cbMatch[1]);
+      i++;continue;
+    }
+
+    if(!line.trim()){i++;continue;}
+
+    if(/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)){html+="<hr>";i++;continue;}
+
+    let hm=line.match(/^(#{1,4})\s+(.*)$/);
+    if(hm){const lvl=hm[1].length;html+=`<h${lvl}>${renderInline(hm[2].trim())}</h${lvl}>`;i++;continue;}
+
+    if(/^\s*\|.*\|\s*$/.test(line) && i+1<lines.length && /^\s*\|?\s*:?-{2,}:?\s*\|/.test(lines[i+1])){
+      const header=parseTableRow(line);
+      const aligns=parseAlignRow(lines[i+1]);
+      i+=2;
+      const rows=[];
+      while(i<lines.length && /^\s*\|.*\|\s*$/.test(lines[i])){rows.push(parseTableRow(lines[i]));i++;}
+      let thtml='<table><thead><tr>';
+      header.forEach((c,ci)=>{thtml+=`<th${aligns[ci]?` style="text-align:${aligns[ci]}"`:""}>${renderInline(c)}</th>`});
+      thtml+='</tr></thead><tbody>';
+      rows.forEach(r=>{
+        thtml+='<tr>';
+        header.forEach((_,ci)=>{thtml+=`<td${aligns[ci]?` style="text-align:${aligns[ci]}"`:""}>${renderInline(r[ci]||"")}</td>`});
+        thtml+='</tr>';
+      });
+      thtml+='</tbody></table>';
+      html+=thtml;continue;
+    }
+
+    if(/^\s*>\s?/.test(line)){
+      const buf=[];
+      while(i<lines.length && /^\s*>\s?/.test(lines[i])){buf.push(lines[i].replace(/^\s*>\s?/,""));i++;}
+      html+=`<blockquote>${renderInline(buf.join(" "))}</blockquote>`;continue;
+    }
+
+    if(/^\s*[-*+]\s+/.test(line)){
+      let items=[];
+      while(i<lines.length && /^\s*[-*+]\s+/.test(lines[i])){
+        items.push(lines[i].replace(/^\s*[-*+]\s+/,""));i++;
+      }
+      html+="<ul>"+items.map(it=>`<li>${renderInline(it)}</li>`).join("")+"</ul>";continue;
+    }
+
+    if(/^\s*\d+\.\s+/.test(line)){
+      let items=[];
+      while(i<lines.length && /^\s*\d+\.\s+/.test(lines[i])){
+        items.push(lines[i].replace(/^\s*\d+\.\s+/,""));i++;
+      }
+      html+="<ol>"+items.map(it=>`<li>${renderInline(it)}</li>`).join("")+"</ol>";continue;
+    }
+
+    const buf=[line];i++;
+    while(i<lines.length && lines[i].trim() && !/^\s*(#{1,4}\s|[-*+]\s|\d+\.\s|>|\|.*\||_{3,}|-{3,}|\*{3,})/.test(lines[i]) && !/^___CB_\d+___$/.test(lines[i].trim())){
+      buf.push(lines[i]);i++;
+    }
+    html+=flushParagraph(buf);
+  }
+
+  window.__currentCodeBlocks = codeBlocks;
+  return html;
+}
+function parseTableRow(line){
+  return line.trim().replace(/^\|/,"").replace(/\|$/,"").split("|").map(c=>c.trim());
+}
+function parseAlignRow(line){
+  return parseTableRow(line).map(c=>{
+    if(/^:-+:$/.test(c))return "center";
+    if(/^-+:$/.test(c))return "right";
+    if(/^:-+$/.test(c))return "left";
+    return "";
+  });
+}
+function renderCodeBlock(block,idx){
+  const lang=block.lang||"text";
+  const code=block.code||"";
+  const b64=b64Encode(code);
+  const canPreview=['html','svg','css','js','javascript'].includes(lang);
+  const previewBtn=canPreview?`<button class="art-btn primary" data-art-idx="${idx}" data-art-lang="${lang}" data-art-b64="${b64}"><i class="fa-solid fa-play"></i> PREVIEW</button>`:"";
+  return `<div class="artifact-card"><div class="artifact-head"><span class="artifact-lang"><i class="fa-solid fa-code"></i> ${lang.toUpperCase()}</span><div class="artifact-actions"><button class="art-btn" data-copy-b64="${b64}">COPY</button>${previewBtn}</div></div><pre class="artifact-code"><code>${esc(code)}</code></pre></div>`;
+}
+
 function openArtifactPreview(art){
   const modal=$("artifact-modal"),frame=$("artifact-frame"),title=$("artifact-title");
   let html="";
@@ -670,7 +872,27 @@ function openArtifactPreview(art){
 }
 function closeArtifact(){$("artifact-modal").classList.remove("on");$("artifact-frame").srcdoc=""}
 
-function todayKey(){const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`}
+document.addEventListener("click",e=>{
+  const copyBtn=e.target.closest("[data-copy-b64]");
+  if(copyBtn){
+    try{
+      const code=b64Decode(copyBtn.dataset.copyB64);
+      navigator.clipboard.writeText(code).then(()=>{
+        const old=copyBtn.textContent;copyBtn.textContent="COPIED";
+        setTimeout(()=>copyBtn.textContent=old,1200);
+      }).catch(()=>toast("Copy gagal","err"));
+    }catch{toast("Copy gagal","err")}
+    return;
+  }
+  const prevBtn=e.target.closest("[data-art-b64]");
+  if(prevBtn){
+    try{
+      const code=b64Decode(prevBtn.dataset.artB64);
+      openArtifactPreview({lang:prevBtn.dataset.artLang||"text",code});
+    }catch{toast("Preview gagal","err")}
+  }
+});
+
 function getQuota(){try{const q=JSON.parse(localStorage.getItem(quotaKey())||"{}");if(q.date!==todayKey())return {date:todayKey(),used:0};return q}catch{return {date:todayKey(),used:0}}}
 function setQuota(q){localStorage.setItem(quotaKey(),JSON.stringify(q));updateQuotaUI()}
 function updateQuotaUI(){const qt=$("quota-text"),qb=$("quota-btn");if(isUnlimited()){if(qt)qt.textContent="∞/∞";if(qb){qb.classList.remove("out");qb.title="Unlimited"}return}const q=getQuota();const remaining=Math.max(0,DAILY_LIMIT-q.used);if(qt)qt.textContent=`${remaining}/${DAILY_LIMIT}`;if(qb)qb.classList.toggle("out",remaining<=0)}
@@ -697,13 +919,38 @@ function deleteChat(id){delete chatSessions[id];if(currentChatId===id){currentCh
 function openChat(id){
   currentChatId=id;const chat=chatSessions[id];if(!chat)return;
   chatBox.innerHTML="";
-  chat.messages.forEach(m=>{if(m.role==="user")addMessage("user",m.content,false);else addMessage("assistant",m.content,false)});
-  renderHistory();messageInput.focus();if(window.innerWidth<=860)toggleSidebar();
+  chat.messages.forEach(m=>{if(m.role==="user")addMessage("user",m.content,false,[]);else addMessage("assistant",m.content,false)});
+  renderHistory();messageInput.focus();forceScrollBottom();
+  if(window.innerWidth<=860)toggleSidebar();
 }
 function appendMsg(role,content){if(!currentChatId)return;const c=chatSessions[currentChatId];if(!c)return;c.messages.push({role,content,ts:Date.now()});saveHistory()}
 
-let _pendingUserImages = [];
-function addMessage(role,content,stream=true){
+let autoFollow=true;
+const SCROLL_THRESHOLD=100;
+function isNearBottom(){
+  return (chatBox.scrollHeight - chatBox.scrollTop - chatBox.clientHeight) < SCROLL_THRESHOLD;
+}
+function updateScrollBtn(){
+  const btn=$("scrollBottomBtn");if(!btn)return;
+  if(isNearBottom())btn.classList.remove("on");
+  else btn.classList.add("on");
+}
+function smartScroll(){
+  if(autoFollow)chatBox.scrollTop=chatBox.scrollHeight;
+  updateScrollBtn();
+}
+function forceScrollBottom(){
+  autoFollow=true;
+  chatBox.scrollTop=chatBox.scrollHeight;
+  updateScrollBtn();
+}
+function jumpToBottom(){forceScrollBottom();}
+chatBox.addEventListener("scroll",()=>{
+  autoFollow=isNearBottom();
+  updateScrollBtn();
+},{passive:true});
+
+function addMessage(role,content,stream=true,images=[]){
   const el=document.createElement("div");el.className="msg "+(role==="user"?"user":"bot");
   if(role!=="user"){
     const h=document.createElement("div");h.className="mhead";
@@ -713,26 +960,26 @@ function addMessage(role,content,stream=true){
     c.onclick=async()=>{try{await navigator.clipboard.writeText(content);c.innerHTML='<i class="fa-solid fa-check"></i>';setTimeout(()=>c.innerHTML='<i class="fa-regular fa-copy"></i>',1500)}catch{}};
     right.append(c);h.append(t,right);el.appendChild(h);
   }
-  const body=document.createElement("div");el.appendChild(body);chatBox.appendChild(el);scroll();
+  const body=document.createElement("div");
+  if(role!=="user")body.className="md-body";
+  el.appendChild(body);chatBox.appendChild(el);smartScroll();
   if(role==="user"){
-    if(_pendingUserImages && _pendingUserImages.length){
+    if(images && images.length){
       const wrap=document.createElement("div");wrap.className="msg-img-wrap";
-      _pendingUserImages.forEach(src=>{const im=document.createElement("img");im.className="msg-img";im.src=src;wrap.appendChild(im);});
+      images.forEach(src=>{const im=document.createElement("img");im.className="msg-img";im.src=src;wrap.appendChild(im);});
       body.appendChild(wrap);
-      _pendingUserImages=[];
     }
     const txt=document.createElement("div");txt.textContent=content;body.appendChild(txt);
   } else if(stream) streamText(body,content);
-  else body.innerHTML=md(content);
+  else body.innerHTML=renderMarkdown(content);
 }
 function streamText(el,text){
   let i=0;el.textContent="";
   const cur=document.createElement("span");cur.textContent="▍";cur.style.color="var(--pink)";el.appendChild(cur);
-  const tick=()=>{if(i<text.length){cur.remove();el.textContent+=text.charAt(i++);el.appendChild(cur);scroll();setTimeout(tick,8)}else{cur.remove();el.innerHTML=md(text)}};
+  const tick=()=>{if(i<text.length){cur.remove();el.textContent+=text.charAt(i++);el.appendChild(cur);smartScroll();setTimeout(tick,8)}else{cur.remove();el.innerHTML=renderMarkdown(text)}};
   tick();
 }
-function typing(on){$("typing")?.remove();if(!on)return;const el=document.createElement("div");el.className="msg bot";el.id="typing";el.innerHTML='<div class="typing"><span></span><span></span><span></span></div>';chatBox.appendChild(el);scroll()}
-function scroll(){chatBox.scrollTop=chatBox.scrollHeight}
+function typing(on){$("typing")?.remove();if(!on)return;const el=document.createElement("div");el.className="msg bot";el.id="typing";el.innerHTML='<div class="typing"><span></span><span></span><span></span></div>';chatBox.appendChild(el);smartScroll()}
 
 function authMode(m){
   const lb=$("login-box"), rb=$("register-box"), kb=$("key-box");
@@ -825,7 +1072,7 @@ function enterApp(){
   if(authEl)authEl.style.display="none";
   if(appEl)appEl.classList.add("on");
   chatSessions={};currentChatId=null;
-  loadHistory();renderProfile();updateQuotaUI();
+  loadHistory();renderProfile();updateQuotaUI();forceScrollBottom();
   if(!localStorage.getItem("xoxo_seen_announcement"))setTimeout(()=>openModal("announcement-modal"),500);
 }
 function renderProfile(){
@@ -840,6 +1087,7 @@ function renderProfile(){
 }
 function logout(){
   if(!confirm("Sign out?"))return;
+  clearAttachments();
   clearToken();currentUser=null;chatSessions={};currentChatId=null;
   const appEl=$("app"),authEl=$("auth");
   if(appEl)appEl.classList.remove("on");
@@ -862,7 +1110,7 @@ function renderAttachments(){
       box.appendChild(th);
     }else{
       const chip=document.createElement("div");chip.className="att-chip";
-      chip.innerHTML=`<i class="fa-solid fa-file"></i> ${f.name} <button onclick="removeAtt(${i})" style="margin-left:4px"><i class="fa-solid fa-xmark"></i></button>`;
+      chip.innerHTML=`<i class="fa-solid fa-file"></i> ${esc(f.name)} <button onclick="removeAtt(${i})" style="margin-left:4px"><i class="fa-solid fa-xmark"></i></button>`;
       box.appendChild(chip);
     }
   });
@@ -886,17 +1134,22 @@ document.querySelectorAll(".cbtn[data-attach]").forEach(b=>{b.addEventListener("
 function stopStreaming(){ if(currentAbortController){try{currentAbortController.abort()}catch{}} }
 
 async function sendMessage(){
+  if(sending)return;
   const text=messageInput.value.trim();
   if((!text && !attachments.length)) return;
 
-  if(currentAbortController){try{currentAbortController.abort()}catch{}currentAbortController=null}
+  if(currentAbortController){
+    const old=currentAbortController;currentAbortController=null;
+    try{old.abort()}catch{}
+  }
 
   if(!isUnlimited() && getQuota().used>=DAILY_LIMIT){addMessage("assistant","Kuota chat hari ini habis. Upgrade ke Pro dulu, Bos.",false);openModal("plans-modal");return}
   if(!consumeQuota()){addMessage("assistant","Kuota chat hari ini habis. Upgrade ke Pro dulu, Bos.",false);openModal("plans-modal");return}
+  trackUsage();
 
   sending=true;
   const sendBtn=$("send");
-  if(sendBtn){sendBtn.disabled=false;sendBtn.classList.add("stop");sendBtn.innerHTML='<i class="fa-solid fa-stop"></i>';sendBtn.onclick=stopStreaming}
+  if(sendBtn){sendBtn.disabled=true;sendBtn.classList.add("stop");sendBtn.innerHTML='<i class="fa-solid fa-stop"></i>';sendBtn.onclick=stopStreaming}
 
   const attNames=attachments.map(f=>f.name).join(", ");
   const displayText=text+(attNames?`\n\n[Attachments: ${attNames}]`:"");
@@ -907,14 +1160,15 @@ async function sendMessage(){
   if(!currentChatId)createChat(text||attNames||"New chat");
   const chat=chatSessions[currentChatId];
 
-  _pendingUserImages = images.slice();
-  addMessage("user",displayText,false);appendMsg("user",displayText);
+  addMessage("user",displayText,false,images);
+  appendMsg("user",displayText);
   typing(true);
+  forceScrollBottom();
 
   const controller=new AbortController();
   currentAbortController=controller;
 
-  let assistantBody=null,accumulated="",assistantEl=null,copyBtn=null;
+  let accumulated="",assistantBody=null,assistantEl=null,copyBtn=null;
 
   try{
     const systemPrompt=localStorage.getItem("xoxo_system_prompt")||PERSONAS.raw;
@@ -934,8 +1188,9 @@ async function sendMessage(){
     const right=document.createElement("div");right.className="mhead-right";
     copyBtn=document.createElement("button");copyBtn.className="mcopy";copyBtn.innerHTML='<i class="fa-regular fa-copy"></i>';
     right.append(copyBtn);h.append(t,right);el.appendChild(h);
-    assistantBody=document.createElement("div");el.appendChild(assistantBody);
-    chatBox.appendChild(el);assistantEl=el;scroll();
+    assistantBody=document.createElement("div");assistantBody.className="md-body";
+    el.appendChild(assistantBody);
+    chatBox.appendChild(el);assistantEl=el;smartScroll();
 
     const reader=r.body.getReader(),decoder=new TextDecoder("utf-8");
     let buffer="";
@@ -950,12 +1205,13 @@ async function sendMessage(){
         const payload=line.slice(5).trim();
         try{
           const j=JSON.parse(payload);
-          if(j.type==="delta"&&j.content){accumulated+=j.content;assistantBody.textContent=accumulated;scroll()}
+          if(j.type==="delta"&&j.content){accumulated+=j.content;assistantBody.innerHTML=renderMarkdown(accumulated);smartScroll()}
+          if(j.sessionsId&&chat)chat.sessionsId=j.sessionsId;
           if(j.type==="error"&&j.error)throw new Error(j.error);
         }catch(err){ if(err.message && !err.message.includes("JSON")) throw err; }
       }
     }
-    assistantBody.innerHTML=md(accumulated);
+    assistantBody.innerHTML=renderMarkdown(accumulated);
     appendMsg("assistant",accumulated);
     if(copyBtn){copyBtn.onclick=async()=>{try{await navigator.clipboard.writeText(accumulated);copyBtn.innerHTML='<i class="fa-solid fa-check"></i>';setTimeout(()=>copyBtn.innerHTML='<i class="fa-regular fa-copy"></i>',1500)}catch{}}}
     renderHistory();clearAttachments();
@@ -963,7 +1219,7 @@ async function sendMessage(){
   }catch(e){
     typing(false);
     if(e.name==="AbortError"){
-      if(accumulated && assistantBody){assistantBody.innerHTML=md(accumulated)+"\n\n*[dihentikan oleh operator]*";appendMsg("assistant",accumulated)}
+      if(accumulated && assistantBody){assistantBody.innerHTML=renderMarkdown(accumulated)+"\n\n*[dihentikan oleh operator]*";appendMsg("assistant",accumulated)}
       else if(assistantEl){assistantEl.remove()}
     }else{
       addMessage("assistant","Error: "+e.message,false);
@@ -989,7 +1245,13 @@ document.addEventListener("keydown",e=>{
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();openCmdk()}
   if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="n"){e.preventDefault();newChat()}
 });
-function tab(id,btn){document.querySelectorAll(".tcontent").forEach(el=>el.classList.remove("on"));document.querySelectorAll(".tab").forEach(el=>el.classList.remove("on"));$(id).classList.add("on");btn.classList.add("on")}
+function tab(id,btn){
+  document.querySelectorAll(".tcontent").forEach(el=>el.classList.remove("on"));
+  document.querySelectorAll(".tab").forEach(el=>el.classList.remove("on"));
+  const el=$(id);if(el)el.classList.add("on");
+  if(btn)btn.classList.add("on");
+  if(id==="activity")renderActivityChart();
+}
 document.querySelectorAll(".swatch").forEach(sw=>{
   sw.addEventListener("click",()=>{
     const accent=sw.dataset.accent;
@@ -997,9 +1259,14 @@ document.querySelectorAll(".swatch").forEach(sw=>{
     document.documentElement.style.setProperty("--purple2",accent);
     document.querySelectorAll(".swatch").forEach(s=>s.classList.remove("on"));
     sw.classList.add("on");localStorage.setItem("xoxo_accent",accent);
+    if($("activity")?.classList.contains("on"))renderActivityChart();
   });
 });
-function checkout(plan){alert("Checkout "+plan+" (demo)")}
+function checkout(plan){
+  toast(`Checkout ${plan} (demo) — hubungi CS untuk upgrade.`,"ok");
+  closeModal("plans-modal");
+  setTimeout(()=>openModal("settings-modal"),150);
+}
 function toggleModelMenu(e){e.stopPropagation();$("model-menu").classList.toggle("on")}
 document.addEventListener("click",()=>$("model-menu").classList.remove("on"));
 function setModel(m){currentModel=m;$("model-label").textContent="XoXo "+m;document.querySelectorAll(".model-opt").forEach(el=>el.classList.toggle("active",el.dataset.model===m));localStorage.setItem("xoxo_model",m);$("model-menu").classList.remove("on")}
@@ -1014,15 +1281,22 @@ const COMMANDS=[
   {label:"Toggle Sidebar",icon:"fa-bars",action:()=>{closeModal("cmdk-modal");toggleSidebar()}},
   {label:"Logout",icon:"fa-right-from-bracket",action:()=>{closeModal("cmdk-modal");logout()}}
 ];
-function openCmdk(){openModal("cmdk-modal");renderCmdk();setTimeout(()=>$("cmdk-input").focus(),50)}
+function openCmdk(){
+  openModal("cmdk-modal");renderCmdk();
+  const inp=$("cmdk-input");
+  if(inp){inp.value="";setTimeout(()=>inp.focus(),50)}
+}
 function renderCmdk(filter=""){
   const list=$("cmdk-list");if(!list)return;list.innerHTML="";
-  COMMANDS.filter(c=>c.label.toLowerCase().includes(filter.toLowerCase())).forEach(c=>{
+  COMMANDS.filter(c=>c.label.toLowerCase().includes(String(filter).toLowerCase())).forEach(c=>{
     const el=document.createElement("div");el.className="nav-row";
     el.innerHTML=`<i class="fa-solid ${c.icon}"></i> ${c.label}`;el.onclick=c.action;list.appendChild(el);
   });
 }
-$("cmdk-input").addEventListener("input",e=>renderCmdk(e.target.value));
+(function bindCmdk(){
+  const inp=$("cmdk-input");
+  if(inp)inp.addEventListener("input",e=>renderCmdk(e.target.value));
+})();
 
 function newChat(){
   currentChatId=null;
@@ -1036,10 +1310,10 @@ function newChat(){
       <button class="card" onclick="suggest('Debug kode JavaScript ini')"><div class="ct"><i class="fa-solid fa-bug"></i> Debug Code</div><div class="cd">"Debug kode JavaScript ini"</div></button>
     </div>
   </div>`;
-  renderHistory();messageInput.focus();clearAttachments();
+  renderHistory();messageInput.focus();clearAttachments();forceScrollBottom();
 }
 function updateOffline(){const b=$("offline-banner");if(navigator.onLine)b.classList.add("hidden");else b.classList.remove("hidden")}
-window.addEventListener("online",updateOffline);window.addEventListener("offline",updateOffline);updateOffline();
+window.addEventListener("online",updateOffline);window.addEventListener("offline",updateOffline);
 
 function applySavedPrefs(){
   const accent=localStorage.getItem("xoxo_accent");
@@ -1054,7 +1328,6 @@ if(sysPromptEl){
 }
 function resetSystemPrompt(){localStorage.removeItem("xoxo_system_prompt");const el=$("sys-prompt");if(el)el.value=PERSONAS.raw}
 
-/* ===== CONSOLE ENGINE ===== */
 function toggleConsole(){
   const p=$("console-panel");if(!p)return;
   p.classList.toggle("open");
@@ -1069,7 +1342,28 @@ async function consoleRun(cmd){
   const trimmed=cmd.trim();
   consolePrint("~ $ "+trimmed,"cmd");
   if(!trimmed)return;
+
   if(trimmed==="clear"){$("console-body").innerHTML="";return}
+  if(trimmed==="help"){
+    consolePrint("Perintah lokal: help, clear, whoami, quota, model, version, reload, logout","info");
+    consolePrint("Perintah lain akan dikirim ke backend /api/exec (butuh server).","info");
+    return;
+  }
+  if(trimmed==="whoami"){
+    if(!currentUser){consolePrint("Belum login.","err");return}
+    consolePrint(`username: ${currentUser.username||"-"}\nemail: ${currentUser.email||"-"}\nplan: ${isUnlimited()?"UNLIMITED":(currentUser.plan||"FREE")}`,"out");
+    return;
+  }
+  if(trimmed==="quota"){
+    if(isUnlimited()){consolePrint("Quota: UNLIMITED (∞/∞)","info");return}
+    const q=getQuota();consolePrint(`Quota hari ini: ${Math.max(0,DAILY_LIMIT-q.used)}/${DAILY_LIMIT} (used: ${q.used}, date: ${q.date})`,"out");
+    return;
+  }
+  if(trimmed==="model"){consolePrint(`Model aktif: XoXo ${currentModel}`,"out");return}
+  if(trimmed==="version"){consolePrint("XoXo-Gpt Console v1.0.0","out");return}
+  if(trimmed==="reload"){location.reload();return}
+  if(trimmed==="logout"){logout();return}
+
   try{
     const r=await fetch(CONFIG.API_BASE+"/exec",{
       method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+(getToken()||"")},
@@ -1079,10 +1373,12 @@ async function consoleRun(cmd){
     if(data.error){consolePrint("Error: "+data.error,"err");return}
     if(Array.isArray(data.output)){data.output.forEach(l=>consolePrint(l,data.type||"out"))}
     else{consolePrint(data.output||"(empty)",data.type||"out")}
-  }catch(e){consolePrint("Fetch error: "+e.message,"err")}
+  }catch(e){consolePrint("Fetch error: "+e.message+" (backend /api/exec belum tersedia)","err")}
 }
-const _ci=$("console-input");
-if(_ci){_ci.addEventListener("keydown",e=>{if(e.key==="Enter"){const v=_ci.value;_ci.value="";consoleRun(v)}})}
+(function bindConsole(){
+  const ci=$("console-input");
+  if(ci)ci.addEventListener("keydown",e=>{if(e.key==="Enter"){const v=ci.value;ci.value="";consoleRun(v)}});
+})();
 
 async function submitRedeem(){
   const codeEl=$("redeem-code"),msgEl=$("redeem-msg");
@@ -1102,21 +1398,125 @@ async function refreshQuotaFromDB(){
     if(r.user){
       currentUser=r.user;
       const limit=r.user.quota_limit||5;
+      const today=todayKey();
       const used=(r.user.quota_date===new Date().toISOString().slice(0,10))?(r.user.quota_used||0):0;
-      const remaining=Math.max(0,limit-used);
-      const qt=$("quota-text");if(qt)qt.textContent=isUnlimited()?"∞/∞":`${remaining}/${limit}`;
+      localStorage.setItem(quotaKey(), JSON.stringify({date:today, used}));
+      updateQuotaUI();
     }
   }catch{}
 }
 
+let activityRange=7;
+function setActivityRange(days,btn){
+  activityRange=days;
+  document.querySelectorAll(".act-range button").forEach(b=>b.classList.remove("on"));
+  if(btn)btn.classList.add("on");
+  renderActivityChart();
+}
+function getLastNDates(n){
+  const arr=[];const now=new Date();
+  for(let i=n-1;i>=0;i--){
+    const d=new Date(now);d.setDate(now.getDate()-i);
+    arr.push({date:dateKey(d),label:`${d.getDate()}/${d.getMonth()+1}`,count:0});
+  }
+  return arr;
+}
+async function loadActivityData(days){
+  try{
+    const r=await apiFetch(`/activity?days=${days}`,{method:"GET"}).then(r=>r.json());
+    if(Array.isArray(r.days)&&r.days.length){
+      const map={};r.days.forEach(d=>{map[d.date]=d.count||0});
+      return getLastNDates(days).map(d=>({...d,count:map[d.date]||0}));
+    }
+  }catch{}
+  const log=getUsageLog();
+  return getLastNDates(days).map(d=>({...d,count:log[d.date]||0}));
+}
+function renderActivityStats(data){
+  const box=$("act-stats");if(!box)return;
+  const today=todayKey();
+  const todayCount=data.find(d=>d.date===today)?.count||0;
+  const week=data.slice(-7).reduce((a,b)=>a+b.count,0);
+  const total=data.reduce((a,b)=>a+b.count,0);
+  const avg=data.length? (total/data.length).toFixed(1):0;
+  let streak=0;
+  for(let i=data.length-1;i>=0;i--){if(data[i].count>0)streak++;else break;}
+  const q=getQuota();
+  const quotaText=isUnlimited()?"∞":`${Math.max(0,DAILY_LIMIT-q.used)}/${DAILY_LIMIT}`;
+  box.innerHTML=`
+    <div class="act-stat"><div class="v">${todayCount}</div><div class="l">Pesan hari ini</div></div>
+    <div class="act-stat"><div class="v">${week}</div><div class="l">Total 7 hari</div></div>
+    <div class="act-stat"><div class="v">${avg}</div><div class="l">Rata-rata/hari</div></div>
+    <div class="act-stat"><div class="v">${quotaText}</div><div class="l">Sisa kuota</div></div>
+  `;
+}
+function renderActivityChart(){
+  const box=$("act-chart");if(!box)return;
+  loadActivityData(activityRange).then(data=>{
+    renderActivityStats(data);
+    const total=data.reduce((a,b)=>a+b.count,0);
+    if(total===0){
+      box.innerHTML=`<div class="act-empty"><i class="fa-solid fa-chart-area"></i>Belum ada aktivitas.<br>Mulai chat untuk melihat kurva pemakaian.</div>`;
+      return;
+    }
+    const W=560,H=180,padL=28,padR=12,padT=14,padB=26;
+    const maxV=Math.max(1,...data.map(d=>d.count));
+    const x=i=>padL+(W-padL-padR)*(data.length===1?0.5:i/(data.length-1));
+    const y=v=>padT+(H-padT-padB)*(1-v/maxV);
+    let grid="";
+    const steps=3;
+    for(let s=0;s<=steps;s++){
+      const val=Math.round(maxV*s/steps);
+      const yy=y(val);
+      grid+=`<line x1="${padL}" y1="${yy}" x2="${W-padR}" y2="${yy}" stroke="rgba(255,255,255,.06)" stroke-width="1"/>`;
+      grid+=`<text x="${padL-6}" y="${yy+3}" text-anchor="end" font-size="9" fill="#8d83a6">${val}</text>`;
+    }
+    const pts=data.map((d,i)=>[x(i),y(d.count)]);
+    let path="";
+    pts.forEach((p,i)=>{path+=(i===0?"M":"L")+p[0].toFixed(1)+" "+p[1].toFixed(1)+" "});
+    const area=path+`L ${x(data.length-1).toFixed(1)} ${(H-padB).toFixed(1)} L ${x(0).toFixed(1)} ${(H-padB).toFixed(1)} Z`;
+    let dots="",labels="";
+    const showLabels = data.length<=10;
+    data.forEach((d,i)=>{
+      const [px,py]=pts[i];
+      dots+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.2" fill="#fff" stroke="var(--pink)" stroke-width="2"><title>${d.label}: ${d.count} pesan</title></circle>`;
+      if(showLabels || i%Math.ceil(data.length/7)===0){
+        labels+=`<text x="${px.toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="9" fill="#8d83a6">${d.label}</text>`;
+      }
+    });
+    box.innerHTML=`
+      <svg class="act-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Usage curve">
+        <defs>
+          <linearGradient id="actStroke" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="var(--purple)"/>
+            <stop offset="100%" stop-color="var(--pink)"/>
+          </linearGradient>
+          <linearGradient id="actFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--purple)" stop-opacity=".45"/>
+            <stop offset="100%" stop-color="var(--purple)" stop-opacity="0"/>
+          </linearGradient>
+        </defs>
+        ${grid}
+        <path d="${area}" fill="url(#actFill)"/>
+        <path d="${path}" fill="none" stroke="url(#actStroke)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        ${dots}
+        ${labels}
+      </svg>`;
+  });
+}
+
 (async function boot(){
-  applySavedPrefs();updateQuotaUI();
+  applySavedPrefs();updateQuotaUI();updateOffline();
   const token=getToken();
   if(!token){authMode("login");return}
   try{
     const r=await apiFetch("/me",{method:"GET"}).then(r=>r.json());
     if(r.error||!r.user){clearToken();authMode("login");return}
-    currentUser=r.user;loadHistory();enterApp();
+    currentUser=r.user;
+    const limit=r.user.quota_limit||5;
+    const used=(r.user.quota_date===new Date().toISOString().slice(0,10))?(r.user.quota_used||0):0;
+    localStorage.setItem(quotaKey(),JSON.stringify({date:todayKey(),used}));
+    loadHistory();enterApp();
   }catch{clearToken();authMode("login")}
 })();
 </script>
