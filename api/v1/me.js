@@ -1,5 +1,5 @@
 import { kv } from "@vercel/kv";
-import { verifyApiKey } from "../lib/apikey.js";
+import { verifyApiKey } from "./_apikey.js";
 
 export default async function handler(req,res){
   const auth=await verifyApiKey(req);

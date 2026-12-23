@@ -1,5 +1,5 @@
-import { verifyApiKey, deductBalance } from "../../_apikey.js";
-import { streamGemini } from "../../_gemini.js";
+import { verifyApiKey, deductBalance } from "../_apikey.js";
+import { streamGemini } from "../_gemini.js";
 
 export const config={api:{bodyParser:false}};
 

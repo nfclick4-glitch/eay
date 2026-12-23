@@ -1,4 +1,4 @@
-import { signToken } from "lib/auth.js";
+import { signToken } from "_auth.js";
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
   let { email, username, password } = req.body || {};
