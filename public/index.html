@@ -1866,7 +1866,7 @@ function acRefreshAll(){
     tbody.querySelectorAll("[data-revoke]").forEach(b=>{
       b.onclick=()=>{
         if(!confirm("Revoke key ini?"))return;
-        apiFetch("/keys/"+b.dataset.revoke,{method:"DELETE"}).then(r=>r.json()).then(x=>{
+        apiFetch("/keys?id="+encodeURIComponent(b.dataset.revoke),{method:"DELETE"}).then(r=>r.json()).then(x=>{
           if(x.error){toast(x.error,"err");return}
           toast("Key revoked","ok"); acRefreshAll();
         }).catch(e=>toast("Error: "+e.message,"err"));
