@@ -1,5 +1,5 @@
-import { verifyToken } from "../_auth.js";
-import { revokeKey } from "../_apikey.js";
+import { verifyToken } from "../lib/auth.js";
+import { revokeKey } from "../lib/apikey.js";
 
 export default async function handler(req,res){
   if(req.method!=="DELETE")return res.status(405).json({error:"Method not allowed"});

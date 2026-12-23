@@ -1,5 +1,5 @@
-import { verifyToken } from "../_auth.js";
-import { createApiKeyForUser, listKeysForUser, ensureInitialCredit } from "../_apikey.js";
+import { verifyToken } from "../lib/auth.js";
+import { createApiKeyForUser, listKeysForUser, ensureInitialCredit } from "../lib/apikey.js";
 
 export default async function handler(req,res){
   const auth=req.headers.authorization||"";
