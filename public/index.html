@@ -381,6 +381,68 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
 .scroll-bottom.on{pointer-events:auto !important;opacity:1;transform:translateY(0)}
 @media(max-width:860px){.scroll-bottom{right:14px;bottom:150px !important}}
 #chat.streaming{scroll-behavior:auto !important}
+
+/* ===== API CONSOLE PAGE ===== */
+#apiconsole{position:fixed;inset:0;z-index:190;display:none;background:linear-gradient(180deg,#0b0614,#130c24);overflow-y:auto}
+#apiconsole.on{display:block}
+.ac-wrap{max-width:960px;margin:0 auto;padding:0 18px 60px}
+.ac-top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0;background:rgba(11,6,20,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.ac-brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px}
+.ac-brand .badge{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:linear-gradient(135deg,var(--purple),var(--pink));font-size:13px;box-shadow:0 0 16px var(--purple)}
+.ac-brand small{display:block;font-size:10px;color:var(--muted);font-weight:500}
+.ac-tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0;border-bottom:1px solid var(--line);margin-bottom:18px;position:sticky;top:63px;z-index:4;background:rgba(11,6,20,.85);backdrop-filter:blur(10px)}
+.ac-tab{padding:8px 14px;border-radius:9px;font-size:12px;color:var(--muted);white-space:nowrap;display:flex;align-items:center;gap:7px;cursor:pointer;border:1px solid transparent}
+.ac-tab i{font-size:11px}
+.ac-tab.on{background:rgba(168,85,247,.18);color:#fff;border-color:var(--line2)}
+.ac-panel{display:none}
+.ac-panel.on{display:block}
+.ac-card{border:1px solid var(--line);border-radius:16px;background:rgba(15,10,28,.75);padding:18px;margin-bottom:14px}
+.ac-card h3{font-size:14px;font-weight:700;color:#fff;margin-bottom:4px}
+.ac-card p.sub{font-size:11.5px;color:var(--muted);line-height:1.55;margin-bottom:14px}
+.ac-balance{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+.ac-balance .big{font-size:28px;font-weight:800;color:#fff}
+.ac-balance small{font-size:11px;color:var(--muted)}
+.ac-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.ac-stat{padding:12px;border-radius:12px;background:rgba(20,14,34,.6);border:1px solid var(--line)}
+.ac-stat .v{font-size:18px;font-weight:800;color:#fff;line-height:1.2}
+.ac-stat .l{font-size:10.5px;color:var(--muted);margin-top:3px}
+.ac-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ac-inp{flex:1;min-width:180px;height:40px;border-radius:10px;background:rgba(8,6,14,.9);border:1px solid var(--line);padding:0 12px;outline:none;font-size:12.5px}
+.ac-inp:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(139,92,246,.18)}
+.ac-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;padding:0 16px;border-radius:10px;font-size:12.5px;font-weight:600;color:#fff;background:linear-gradient(135deg,var(--purple),var(--purple2));border:0;cursor:pointer;transition:.18s;box-shadow:0 6px 20px rgba(124,58,237,.35)}
+.ac-btn:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(168,85,247,.45)}
+.ac-btn.ghost{background:rgba(255,255,255,.05);border:1px solid var(--line);color:#d8b4fe;box-shadow:none}
+.ac-btn.sm{height:32px;padding:0 12px;font-size:11px;border-radius:8px}
+.ac-btn.danger{background:linear-gradient(135deg,#ef4444,#dc2626);box-shadow:0 6px 20px rgba(239,68,68,.35)}
+.ac-table{width:100%;border-collapse:collapse;font-size:12px;display:block;overflow-x:auto}
+.ac-table th{text-align:left;font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted2);padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ac-table td{padding:10px;border-bottom:1px solid rgba(255,255,255,.05);color:#e5dcf5;vertical-align:middle;white-space:nowrap}
+.ac-pill{display:inline-block;padding:3px 8px;border-radius:99px;font-size:9.5px;font-weight:700;letter-spacing:.4px}
+.ac-pill.on{background:rgba(34,197,94,.16);color:#4ade80;border:1px solid rgba(34,197,94,.35)}
+.ac-pill.off{background:rgba(239,68,68,.14);color:#f87171;border:1px solid rgba(239,68,68,.35)}
+.ac-newkey{margin-top:12px;padding:12px;border-radius:12px;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.3)}
+.ac-newkey .t{font-size:10.5px;color:#4ade80;margin-bottom:6px;font-weight:600}
+.ac-newkey code{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#fff;word-break:break-all}
+.ac-pre{background:rgba(8,6,14,.95);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.55;color:#cbbce0;white-space:pre;margin:8px 0}
+.ac-method{display:inline-block;padding:2px 7px;border-radius:5px;font-size:9.5px;font-weight:800;letter-spacing:.5px;margin-right:6px}
+.ac-method.post{background:rgba(34,197,94,.18);color:#4ade80;border:1px solid rgba(34,197,94,.35)}
+.ac-method.get{background:rgba(96,165,250,.18);color:#60a5fa;border:1px solid rgba(96,165,250,.35)}
+.ac-copy{padding:5px 10px;border-radius:7px;font-size:10px;font-weight:600;color:#d8b4fe;background:rgba(255,255,255,.06);border:1px solid var(--line);cursor:pointer}
+.ac-copy:hover{background:rgba(168,85,247,.16)}
+.ac-msg{font-size:11.5px;margin-top:8px}
+.ac-msg.err{color:#ef4444}
+.ac-msg.ok{color:#22c55e}
+.ac-acc{border:1px solid var(--line);border-radius:11px;margin-bottom:8px;overflow:hidden;background:rgba(10,7,18,.5)}
+.ac-acc summary{padding:11px 13px;font-size:12px;font-weight:600;color:#e9d5ff;cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between}
+.ac-acc summary::-webkit-details-marker{display:none}
+.ac-acc summary:after{content:"\25B8";color:var(--muted);transition:.2s}
+.ac-acc[open] summary:after{transform:rotate(90deg)}
+.ac-acc .body{padding:0 13px 13px}
+@media(max-width:860px){
+  .ac-grid{grid-template-columns:1fr}
+  .ac-wrap{padding:0 12px 50px}
+  .ac-tabs{top:59px}
+}
 </style>
 </head>
 <body>
@@ -455,6 +517,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
       <div class="nav-row" onclick="openModal('shortcut-modal')"><i class="fa-solid fa-keyboard"></i> Shortcuts</div>
       <div class="nav-row" onclick="openModal('settings-modal')"><i class="fa-solid fa-gear"></i> Settings</div>
       <div class="nav-row" onclick="openModal('redeem-modal')"><i class="fa-solid fa-ticket"></i> Redeem Code</div>
+      <div class="nav-row" onclick="openApiConsole()"><i class="fa-solid fa-plug-circle-bolt"></i> API Console</div>
     </div>
     <div class="upgrade-card"><h4><i class="fa-solid fa-crown"></i> Upgrade to Pro</h4><p>Unlock unlimited messages and priority responses.</p><button class="btn" onclick="openModal('plans-modal')">Upgrade today</button></div>
     <div class="sb-foot"><div class="avatar" id="av">X</div><div class="who"><div class="n" id="uname">XoXo</div><div class="p" id="uplan">FREE PLAN</div></div><button class="icon-btn" onclick="logout()" title="Logout" aria-label="Logout"><i class="fa-solid fa-right-from-bracket"></i></button></div>
@@ -676,6 +739,203 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
     </div>
   </div>
 </div>
+
+
+<!-- API CONSOLE PAGE -->
+<section id="apiconsole">
+  <div class="ac-wrap">
+    <div class="ac-top">
+      <div class="ac-brand">
+        <span class="badge"><i class="fa-solid fa-bolt"></i></span>
+        <div>XoXo-Gpt <small>API Console</small></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button class="ac-btn ghost sm" onclick="acRefreshAll()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+        <button class="ac-btn sm" onclick="closeApiConsole()"><i class="fa-solid fa-xmark"></i> Close</button>
+      </div>
+    </div>
+
+    <div class="ac-tabs">
+      <button class="ac-tab on" data-ac="overview" onclick="acTab('overview',this)"><i class="fa-solid fa-grip"></i> Overview</button>
+      <button class="ac-tab" data-ac="keys" onclick="acTab('keys',this)"><i class="fa-solid fa-key"></i> API Keys</button>
+      <button class="ac-tab" data-ac="wallet" onclick="acTab('wallet',this)"><i class="fa-solid fa-wallet"></i> Wallet</button>
+      <button class="ac-tab" data-ac="docs" onclick="acTab('docs',this)"><i class="fa-solid fa-book"></i> Documentation</button>
+    </div>
+
+    <!-- OVERVIEW -->
+    <div class="ac-panel on" id="ac-overview">
+      <div class="ac-card">
+        <h3>API Overview</h3>
+        <p class="sub">Semua yang lu butuhin buat konek ke XoXo-Gpt API. OpenAI-compatible — tinggal ganti base URL & API key.</p>
+        <div class="ac-grid">
+          <div class="ac-stat"><div class="v" id="ac-ov-keys">—</div><div class="l">Active API keys</div></div>
+          <div class="ac-stat"><div class="v" id="ac-ov-balance">—</div><div class="l">Sisa credit (token)</div></div>
+          <div class="ac-stat"><div class="v" id="ac-ov-usage">—</div><div class="l">Request terakhir (log)</div></div>
+        </div>
+        <div class="ac-row">
+          <code class="ac-inp" style="display:flex;align-items:center;font-family:'JetBrains Mono',monospace;font-size:11.5px" id="ac-ov-base">https://xoxogpt.dpdns.org</code>
+          <button class="ac-btn ghost sm" onclick="acCopy(document.getElementById('ac-ov-base').textContent)">Copy base URL</button>
+        </div>
+      </div>
+      <div class="ac-card">
+        <h3>Quick example</h3>
+        <p class="sub">Streaming chat completion pakai API key lu.</p>
+        <pre class="ac-pre" id="ac-quick-curl">curl -N https://xoxogpt.dpdns.org/api/v1/chat/completions \
+  -H "Authorization: Bearer xoxo_sk_xxx" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "xoxo-4.0e",
+    "stream": true,
+    "messages": [{"role": "user", "content": "halo"}]
+  }'</pre>
+        <button class="ac-copy" onclick="acCopy(document.getElementById('ac-quick-curl').textContent)">COPY</button>
+      </div>
+    </div>
+
+    <!-- KEYS -->
+    <div class="ac-panel" id="ac-keys">
+      <div class="ac-card">
+        <h3>API Keys</h3>
+        <p class="sub">Bikin key terpisah buat tiap aplikasi. Maksimal 5 key aktif. Key cuma ditampilkan penuh sekali saat dibuat.</p>
+        <div class="ac-row">
+          <input class="ac-inp" id="ac-key-name" placeholder="Nama aplikasi (mis: bot wa)">
+          <button class="ac-btn" onclick="acCreateKey()"><i class="fa-solid fa-plus"></i> Create API key</button>
+        </div>
+        <div id="ac-key-msg" class="ac-msg"></div>
+        <div id="ac-key-new" class="ac-newkey" style="display:none">
+          <div class="t">Key baru — copy sekarang, gak ditampilkan lagi:</div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <code id="ac-key-new-val"></code>
+            <button class="ac-copy" onclick="acCopy(document.getElementById('ac-key-new-val').textContent)">COPY</button>
+          </div>
+        </div>
+      </div>
+      <div class="ac-card">
+        <div style="overflow-x:auto">
+          <table class="ac-table">
+            <thead><tr><th>Name</th><th>Key</th><th>Created</th><th>Last used</th><th>Status</th><th></th></tr></thead>
+            <tbody id="ac-key-tbody"><tr><td colspan="6" style="color:var(--muted)">Memuat...</td></tr></tbody>
+          </table>
+        </div>
+        <p style="font-size:10.5px;color:var(--muted);margin-top:10px;line-height:1.5">Key ditampilkan penuh cuma saat dibuat. Simpen aman di server lu. Revoke = blokir request baru.</p>
+      </div>
+    </div>
+
+    <!-- WALLET -->
+    <div class="ac-panel" id="ac-wallet">
+      <div class="ac-card">
+        <h3>API wallet</h3>
+        <p class="sub">Prepaid credit buat request API. Credit berkurang sesuai pemakaian token.</p>
+        <div class="ac-balance"><span class="big" id="ac-wallet-balance">—</span><small>token tersisa</small></div>
+        <p style="font-size:11px;color:var(--muted);line-height:1.55;margin-bottom:14px">Credit awal gratis <b id="ac-wallet-free">50.000</b> token per akun. Top up manual / via admin bisa nambah saldo.</p>
+        <div class="ac-row">
+          <input class="ac-inp" id="ac-topup-amount" type="number" min="1" placeholder="Jumlah top up (token)">
+          <button class="ac-btn" onclick="acTopupInfo()"><i class="fa-solid fa-plus"></i> Add credit</button>
+        </div>
+        <div id="ac-topup-msg" class="ac-msg"></div>
+      </div>
+      <div class="ac-card">
+        <h3>Credit activity</h3>
+        <p class="sub">Top up & pemakaian terakhir.</p>
+        <div style="overflow-x:auto">
+          <table class="ac-table">
+            <thead><tr><th>Time</th><th>Key</th><th>Tokens</th><th>Cost</th></tr></thead>
+            <tbody id="ac-usage-tbody"><tr><td colspan="4" style="color:var(--muted)">Belum ada aktivitas.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="ac-card">
+        <h3>Model pricing</h3>
+        <p class="sub">Estimasi biaya per 1.000 token (1 token ≈ 4 karakter).</p>
+        <div style="overflow-x:auto">
+          <table class="ac-table">
+            <thead><tr><th>Model</th><th>Input / 1k</th><th>Output / 1k</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td><b>xoxo-4.0e</b></td><td>$0.002</td><td>$0.002</td><td>Default fast</td></tr>
+              <tr><td><b>xoxo-4.0-pro</b></td><td>$0.004</td><td>$0.004</td><td>Deep reasoning</td></tr>
+              <tr><td><b>xoxo-4.0-fast</b></td><td>$0.001</td><td>$0.001</td><td>Quick replies</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOCS -->
+    <div class="ac-panel" id="ac-docs">
+      <div class="ac-card">
+        <h3>Start building</h3>
+        <p class="sub">OpenAI Chat Completions — streaming, function-ready, image analysis.</p>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
+          <div style="font-size:10.5px;color:var(--muted)">Base URL</div>
+        </div>
+        <div class="ac-row">
+          <code class="ac-inp" style="display:flex;align-items:center;font-family:'JetBrains Mono',monospace;font-size:11.5px" id="ac-docs-base">https://xoxogpt.dpdns.org</code>
+          <button class="ac-btn ghost sm" onclick="acCopy(document.getElementById('ac-docs-base').textContent)">Copy</button>
+        </div>
+        <pre class="ac-pre" id="ac-docs-curl">curl -N https://xoxogpt.dpdns.org/api/v1/chat/completions \
+  -H "Authorization: Bearer xoxo_sk_xxx" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "xoxo-4.0e",
+    "messages": [{"role": "user", "content": "Explain how XoXo-Gpt works."}],
+    "max_tokens": 1024,
+    "stream": false
+  }'</pre>
+        <button class="ac-copy" onclick="acCopy(document.getElementById('ac-docs-curl').textContent)">COPY EXAMPLE</button>
+      </div>
+
+      <details class="ac-acc"><summary>Endpoints & supported parameters</summary>
+        <div class="body">
+          <div style="margin:10px 0"><span class="ac-method get">GET</span> <code style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#e5dcf5">/api/v1/models</code>
+            <pre class="ac-pre">curl https://xoxogpt.dpdns.org/api/v1/models \
+  -H "Authorization: Bearer xoxo_sk_xxx"</pre>
+          </div>
+          <div style="margin:10px 0"><span class="ac-method get">GET</span> <code style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#e5dcf5">/api/v1/me</code>
+            <pre class="ac-pre">curl https://xoxogpt.dpdns.org/api/v1/me \
+  -H "Authorization: Bearer xoxo_sk_xxx"</pre>
+          </div>
+          <div style="margin:10px 0"><span class="ac-method post">POST</span> <code style="font-family:'JetBrains Mono',monospace;font-size:11.5px;color:#e5dcf5">/api/v1/chat/completions</code>
+            <pre class="ac-pre">{
+  "model": "xoxo-4.0e",
+  "stream": true,
+  "temperature": 0.9,
+  "max_tokens": 4000,
+  "messages": [
+    {"role": "system", "content": "..."},
+    {"role": "user", "content": "..."}
+  ]
+}</pre>
+          </div>
+        </div>
+      </details>
+
+      <details class="ac-acc"><summary>Streaming response format (SSE)</summary>
+        <div class="body">
+          <pre class="ac-pre">data: {"x_provider":"gemini"}
+
+data: {"choices":[{"delta":{"content":"Halo"}}]}
+
+data: {"usage":{"prompt_tokens":5,"completion_tokens":12,"total_tokens":17,"remaining_balance":49983}}
+
+data: [DONE]</pre>
+        </div>
+      </details>
+
+      <details class="ac-acc"><summary>Usage, billing & limits</summary>
+        <div class="body">
+          <p style="font-size:11.5px;color:var(--muted);line-height:1.6">Rate limit default <b>60 request/menit</b> per key. Credit berkurang berdasarkan estimasi token (1 token ≈ 4 karakter). Kalau credit habis → 402 <code style="color:#d8b4fe">insufficient_balance</code>.</p>
+          <div class="ac-row" style="margin-top:8px">
+            <div style="padding:8px 12px;border-radius:9px;background:rgba(8,6,14,.7);border:1px solid var(--line);font-size:11px"><b>401</b> invalid_key</div>
+            <div style="padding:8px 12px;border-radius:9px;background:rgba(8,6,14,.7);border:1px solid var(--line);font-size:11px"><b>402</b> insufficient_balance</div>
+            <div style="padding:8px 12px;border-radius:9px;background:rgba(8,6,14,.7);border:1px solid var(--line);font-size:11px"><b>429</b> rate_limit</div>
+            <div style="padding:8px 12px;border-radius:9px;background:rgba(8,6,14,.7);border:1px solid var(--line);font-size:11px"><b>500</b> provider_error</div>
+          </div>
+        </div>
+      </details>
+    </div>
+
+  </div>
+</section>
 
 <div id="toast-root"></div>
 
@@ -1542,6 +1802,115 @@ function renderActivityChart(){
       </svg>`;
   });
 }
+
+
+/* ===== API CONSOLE LOGIC ===== */
+function openApiConsole(){
+  const el=document.getElementById("apiconsole");
+  if(!el)return;
+  el.classList.add("on");
+  const base=document.getElementById("ac-ov-base");
+  if(base)base.textContent=window.location.origin;
+  const base2=document.getElementById("ac-docs-base");
+  if(base2)base2.textContent=window.location.origin;
+  acRefreshAll();
+}
+function closeApiConsole(){
+  const el=document.getElementById("apiconsole");
+  if(el)el.classList.remove("on");
+}
+function acTab(id,btn){
+  document.querySelectorAll(".ac-panel").forEach(p=>p.classList.remove("on"));
+  document.querySelectorAll(".ac-tab").forEach(t=>t.classList.remove("on"));
+  const p=document.getElementById("ac-"+id); if(p)p.classList.add("on");
+  if(btn)btn.classList.add("on");
+  if(id==="overview"||id==="wallet")acRefreshAll();
+}
+function acCopy(t){
+  navigator.clipboard.writeText(t).then(()=>toast("Copied!","ok")).catch(()=>toast("Copy gagal","err"));
+}
+function acMsg(id,txt,cls){
+  const el=document.getElementById(id); if(!el)return;
+  el.textContent=txt||"";
+  el.className="ac-msg"+(cls?" "+cls:"");
+}
+function acFormatDate(ts){
+  if(!ts)return "-";
+  try{return new Date(ts).toLocaleString()}catch{return "-"}
+}
+function acRefreshAll(){
+  const token=getToken();
+  if(!token)return;
+  apiFetch("/keys",{method:"GET"}).then(r=>r.json()).then(data=>{
+    if(data.error)return;
+    const keys=data.keys||[];
+    const active=keys.filter(k=>k.active).length;
+    const ovk=document.getElementById("ac-ov-keys"); if(ovk)ovk.textContent=active;
+    const ovb=document.getElementById("ac-ov-balance"); if(ovb)ovb.textContent=(data.balance??0).toLocaleString();
+    const wb=document.getElementById("ac-wallet-balance"); if(wb)wb.textContent=(data.balance??0).toLocaleString();
+    const ovu=document.getElementById("ac-ov-usage"); if(ovu)ovu.textContent=keys.length;
+    // render keys
+    const tbody=document.getElementById("ac-key-tbody"); if(!tbody)return;
+    if(!keys.length){tbody.innerHTML='<tr><td colspan="6" style="color:var(--muted)">Belum ada API key. Bikin yang pertama di atas.</td></tr>';return}
+    tbody.innerHTML="";
+    keys.forEach(k=>{
+      const tr=document.createElement("tr");
+      tr.innerHTML=`<td>${esc(k.label||"default")}</td>
+        <td><code style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#d8b4fe">${esc(k.prefix||"")}</code></td>
+        <td>${acFormatDate(k.created_at)}</td>
+        <td>${k.last_used?acFormatDate(k.last_used):"-"}</td>
+        <td><span class="ac-pill ${k.active?"on":"off"}">${k.active?"ACTIVE":"REVOKED"}</span></td>
+        <td>${k.active?`<button class="ac-btn danger sm" data-revoke="${esc(k.hash_preview||"")}">Revoke</button>`:""}</td>`;
+      tbody.appendChild(tr);
+    });
+    tbody.querySelectorAll("[data-revoke]").forEach(b=>{
+      b.onclick=()=>{
+        if(!confirm("Revoke key ini?"))return;
+        apiFetch("/keys/"+b.dataset.revoke,{method:"DELETE"}).then(r=>r.json()).then(x=>{
+          if(x.error){toast(x.error,"err");return}
+          toast("Key revoked","ok"); acRefreshAll();
+        }).catch(e=>toast("Error: "+e.message,"err"));
+      };
+    });
+  }).catch(()=>{});
+  // usage
+  apiFetch("/me",{method:"GET"}).then(r=>r.json()).then(data=>{
+    const tb=document.getElementById("ac-usage-tbody"); if(!tb)return;
+    if(data.usage&&data.usage.length){
+      tb.innerHTML="";
+      data.usage.slice(0,10).forEach(u=>{
+        const tr=document.createElement("tr");
+        tr.innerHTML=`<td>${acFormatDate(u.ts)}</td><td><code style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#d8b4fe">${esc(u.key||"")}</code></td><td>${u.tokens??0}</td><td>$${(u.cost??0).toFixed(4)}</td>`;
+        tb.appendChild(tr);
+      });
+    }
+  }).catch(()=>{});
+}
+function acCreateKey(){
+  const name=(document.getElementById("ac-key-name")?.value||"default").trim();
+  acMsg("ac-key-msg","");
+  const newBox=document.getElementById("ac-key-new"); if(newBox)newBox.style.display="none";
+  apiFetch("/keys",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({label:name})})
+    .then(r=>r.json()).then(data=>{
+      if(data.error){acMsg("ac-key-msg",data.error,"err");return}
+      const val=document.getElementById("ac-key-new-val"); if(val)val.textContent=data.api_key||"";
+      if(newBox)newBox.style.display="block";
+      const inp=document.getElementById("ac-key-name"); if(inp)inp.value="";
+      acRefreshAll();
+      toast("API key dibuat!","ok");
+    }).catch(e=>acMsg("ac-key-msg","Error: "+e.message,"err"));
+}
+function acTopupInfo(){
+  const amt=document.getElementById("ac-topup-amount")?.value||"";
+  if(!amt){acMsg("ac-topup-msg","Isi jumlah dulu.","err");return}
+  acMsg("ac-topup-msg","Top up manual sementara — hubungi admin / CS Telegram biar saldo ditambah.","ok");
+}
+window.addEventListener("keydown",e=>{
+  if(e.key==="Escape"){
+    const el=document.getElementById("apiconsole");
+    if(el&&el.classList.contains("on"))closeApiConsole();
+  }
+});
 
 (async function boot(){
   applySavedPrefs();updateQuotaUI();updateOffline();
