@@ -210,7 +210,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
 .foot-note{font-size:10px;color:var(--muted2)}
 
 /* Scroll to bottom floating button */
-.scroll-bottom{position:absolute;right:24px;bottom:96px;z-index:25;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--purple),var(--pink));border:1px solid rgba(255,255,255,.22);box-shadow:0 8px 28px rgba(124,58,237,.55);opacity:0;pointer-events:none;transform:translateY(10px);transition:.22s;font-size:13px}
+.scroll-bottom{position:absolute;right:24px;bottom:136px;z-index:25;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--purple),var(--pink));border:1px solid rgba(255,255,255,.22);box-shadow:0 8px 28px rgba(124,58,237,.55);opacity:0;pointer-events:none;transform:translateY(10px);transition:.22s;font-size:13px}
 .scroll-bottom.on{opacity:1;pointer-events:auto;transform:translateY(0)}
 .scroll-bottom:hover{transform:translateY(-2px)}
 
@@ -323,7 +323,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
   .p-desc{min-height:auto}
   .p-price{font-size:22px}
   .modal{margin:0 auto}
-  .scroll-bottom{right:14px;bottom:86px}
+  .scroll-bottom{right:14px;bottom:126px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 #sys-prompt{height:auto !important;min-height:140px;padding:10px 12px;line-height:1.5;resize:vertical;font-family:Inter,system-ui,sans-serif}
@@ -372,6 +372,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
 .console-close{color:var(--muted);font-size:13px;padding:4px}
 .console-close:hover{color:#fff}
 @media(max-width:860px){.console-panel{width:100vw;border-left:0}}
+.composer .send{position:relative;z-index:30;pointer-events:auto}
 </style>
 </head>
 <body>
@@ -862,7 +863,8 @@ function openArtifactPreview(art){
   if(art.lang==="html"||art.lang==="svg"){
     html = art.lang==="svg" ? `<html><body style="margin:0;display:grid;place-items:center;height:100vh;background:#0b0614">${art.code}</body></html>` : art.code;
   } else if(art.lang==="css"){
-    html = `<html><head><style>${art.code}</style></head><body style="font-family:Inter,sans-serif;padding:20px;background:#0b0614;color:#fff"><h1>CSS Preview</h1><p>Sample content.</p><button>Sample</button></body></html>`;
+    html = `<html><head><style>${art.code}.composer .send{position:relative;z-index:30;pointer-events:auto}
+</style></head><body style="font-family:Inter,sans-serif;padding:20px;background:#0b0614;color:#fff"><h1>CSS Preview</h1><p>Sample content.</p><button>Sample</button></body></html>`;
   } else {
     html = `<html><body style="font-family:monospace;padding:20px;background:#0b0614;color:#d8b4fe"><h3>JS Console</h3><pre id="out"></pre><script>(function(){const log=(...a)=>{document.getElementById('out').textContent+=a.join(' ')+'\\n'};console.log=log;try{${art.code}}catch(e){log('ERROR:',e.message)}})();<\/script></body></html>`;
   }
