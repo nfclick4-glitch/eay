@@ -1,5 +1,6 @@
 import crypto from "crypto";
-import { kv } from "@vercel/kv";
+import { Redis } from "@upstash/redis";
+const kv = Redis.fromEnv();
 
 const KEY_PREFIX = "xoxo_sk_";
 const FREE_CREDIT = Number(process.env.FREE_CREDIT || 50000); // token gratis awal

@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "dependencies": {
+    "@upstash/redis": "^1.41.1",
     "@vercel/kv": "^2.0.0"
   },
   "type": "module"
