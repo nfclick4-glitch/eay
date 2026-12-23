@@ -31,27 +31,39 @@ export default async function handler(req, res) {
     return msgs;
   };
 
-  // Set header SSE
+  // Set header SSE + flush langsung biar browser gak nunggu buffer
   res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
   res.setHeader("Cache-Control", "no-cache, no-transform");
   res.setHeader("Connection", "keep-alive");
   res.setHeader("X-Accel-Buffering", "no");
+  if (typeof res.flushHeaders === "function") res.flushHeaders();
 
   const sendEvent = (obj) => {
-    try { res.write(`data: ${JSON.stringify(obj)}\n\n`); } catch {}
+    try {
+      res.write(`data: ${JSON.stringify(obj)}\n\n`);
+      if (typeof res.flush === "function") res.flush();
+    } catch {}
   };
+
+  // Kirim "connected" event awal biar UI bisa berhenti nampilin typing
+  sendEvent({ type: "connected" });
 
   const providers = [];
   if (INFERWAY_KEY) providers.push({ baseUrl: "https://api.inferway.ai/v1", key: INFERWAY_KEY, name: "inferway", model: "qwen/qwen4-35b-a3b-uncensored" });
   if (KITANI_KEY) providers.push({ baseUrl: "https://api.kitani.ai/v1", key: KITANI_KEY, name: "kitani", model: "qwen/qwen4-35b-a3b-uncensored" });
 
   const errors = [];
+  const FIRST_TOKEN_TIMEOUT_MS = 15000;
 
   for (const p of providers) {
     try {
       const userContent = hasImages
         ? [{ type: "text", text: message }, ...images.map(img => ({ type: "image_url", image_url: { url: img } }))]
         : message;
+
+      // Timeout buat koneksi awal (bukan total stream)
+      const ctrl = new AbortController();
+      const to = setTimeout(() => { try { ctrl.abort(); } catch {} }, FIRST_TOKEN_TIMEOUT_MS);
 
       const upstream = await fetch(`${p.baseUrl}/chat/completions`, {
         method: "POST",
@@ -65,15 +77,18 @@ export default async function handler(req, res) {
           temperature: 0.9,
           max_tokens: 6000,
           stream: true
-        })
+        }),
+        signal: ctrl.signal
       });
 
       if (!upstream.ok || !upstream.body) {
+        clearTimeout(to);
         errors.push(`${p.name} ${upstream.status}`);
         continue;
       }
 
       sendEvent({ type: "provider", provider: p.name });
+      clearTimeout(to); // koneksi udah dapet, matiin timeout koneksi awal
 
       const reader = upstream.body.getReader();
       const decoder = new TextDecoder("utf-8");
@@ -113,7 +128,8 @@ export default async function handler(req, res) {
         errors.push(`${p.name} empty stream`);
       }
     } catch (e) {
-      errors.push(`${p.name}: ${e.message}`);
+      const msg = e.name === "AbortError" ? "timeout" : e.message;
+      errors.push(`${p.name}: ${msg}`);
     }
   }
 

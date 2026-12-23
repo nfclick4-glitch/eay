@@ -1237,6 +1237,7 @@ async function sendMessage(){
         const payload=line.slice(5).trim();
         try{
           const j=JSON.parse(payload);
+          if(j.type==="connected"||j.type==="provider"){typing(false)}
           if(j.type==="delta"&&j.content){accumulated+=j.content;_streamBuf=accumulated;scheduleStreamRender()}
           if(j.sessionsId&&chat)chat.sessionsId=j.sessionsId;
           if(j.type==="error"&&j.error)throw new Error(j.error);
