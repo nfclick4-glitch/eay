@@ -1,5 +1,8 @@
 import { Redis } from "@upstash/redis";
-const kv = Redis.fromEnv();
+const kv = new Redis({
+  url: process.env.KV_REST_API_URL,
+  token: process.env.KV_REST_API_TOKEN,
+});
 import { verifyApiKey } from "../../_apikey.js";
 
 export default async function handler(req,res){

@@ -1,6 +1,9 @@
 import crypto from "crypto";
 import { Redis } from "@upstash/redis";
-const kv = Redis.fromEnv();
+const kv = new Redis({
+  url: process.env.KV_REST_API_URL,
+  token: process.env.KV_REST_API_TOKEN,
+});
 
 const KEY_PREFIX = "xoxo_sk_";
 const FREE_CREDIT = Number(process.env.FREE_CREDIT || 50000); // token gratis awal
