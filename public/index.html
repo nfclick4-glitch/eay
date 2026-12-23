@@ -373,6 +373,14 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
 .console-close:hover{color:#fff}
 @media(max-width:860px){.console-panel{width:100vw;border-left:0}}
 .composer .send{position:relative;z-index:30;pointer-events:auto}
+
+/* ===== FIX v2: STOP BTN + SCROLL BTN ===== */
+.composer{position:relative;z-index:40}
+.composer .send{position:relative !important;z-index:9999 !important;pointer-events:auto !important;touch-action:manipulation}
+.scroll-bottom{right:24px;bottom:150px !important;z-index:20 !important;pointer-events:none !important}
+.scroll-bottom.on{pointer-events:auto !important;opacity:1;transform:translateY(0)}
+@media(max-width:860px){.scroll-bottom{right:14px;bottom:150px !important}}
+#chat.streaming{scroll-behavior:auto !important}
 </style>
 </head>
 <body>
@@ -1135,6 +1143,27 @@ document.querySelectorAll(".cbtn[data-attach]").forEach(b=>{b.addEventListener("
 
 function stopStreaming(){ if(currentAbortController){try{currentAbortController.abort()}catch{}} }
 
+
+/* ===== STREAM BUFFER (anti patah-patah) ===== */
+let _streamBuf = "";
+let _streamRaf = null;
+let _streamBody = null;
+let _streamChat = null;
+function scheduleStreamRender(){
+  if(_streamRaf) return;
+  _streamRaf = requestAnimationFrame(() => {
+    _streamRaf = null;
+    if(!_streamBody) return;
+    _streamBody.textContent = _streamBuf;
+    const cur = document.createElement("span");
+    cur.textContent = "▍";
+    cur.style.color = "var(--pink)";
+    _streamBody.appendChild(cur);
+    if(autoFollow && _streamChat) _streamChat.scrollTop = _streamChat.scrollHeight;
+    updateScrollBtn();
+  });
+}
+
 async function sendMessage(){
   if(sending)return;
   const text=messageInput.value.trim();
@@ -1151,7 +1180,7 @@ async function sendMessage(){
 
   sending=true;
   const sendBtn=$("send");
-  if(sendBtn){sendBtn.disabled=true;sendBtn.classList.add("stop");sendBtn.innerHTML='<i class="fa-solid fa-stop"></i>';sendBtn.onclick=stopStreaming}
+  if(sendBtn){sendBtn.disabled=false;sendBtn.classList.add("stop");sendBtn.innerHTML='<i class="fa-solid fa-stop"></i>';sendBtn.onclick=(ev)=>{ev.preventDefault();ev.stopPropagation();stopStreaming()}}
 
   const attNames=attachments.map(f=>f.name).join(", ");
   const displayText=text+(attNames?`\n\n[Attachments: ${attNames}]`:"");
@@ -1193,6 +1222,7 @@ async function sendMessage(){
     assistantBody=document.createElement("div");assistantBody.className="md-body";
     el.appendChild(assistantBody);
     chatBox.appendChild(el);assistantEl=el;smartScroll();
+    _streamBuf="";_streamBody=assistantBody;_streamChat=chatBox;chatBox.classList.add("streaming");
 
     const reader=r.body.getReader(),decoder=new TextDecoder("utf-8");
     let buffer="";
@@ -1207,19 +1237,23 @@ async function sendMessage(){
         const payload=line.slice(5).trim();
         try{
           const j=JSON.parse(payload);
-          if(j.type==="delta"&&j.content){accumulated+=j.content;assistantBody.innerHTML=renderMarkdown(accumulated);smartScroll()}
+          if(j.type==="delta"&&j.content){accumulated+=j.content;_streamBuf=accumulated;scheduleStreamRender()}
           if(j.sessionsId&&chat)chat.sessionsId=j.sessionsId;
           if(j.type==="error"&&j.error)throw new Error(j.error);
         }catch(err){ if(err.message && !err.message.includes("JSON")) throw err; }
       }
     }
     assistantBody.innerHTML=renderMarkdown(accumulated);
+    chatBox.classList.remove("streaming");
+    _streamBody=null;if(_streamRaf){cancelAnimationFrame(_streamRaf);_streamRaf=null;}_streamBuf="";
     appendMsg("assistant",accumulated);
     if(copyBtn){copyBtn.onclick=async()=>{try{await navigator.clipboard.writeText(accumulated);copyBtn.innerHTML='<i class="fa-solid fa-check"></i>';setTimeout(()=>copyBtn.innerHTML='<i class="fa-regular fa-copy"></i>',1500)}catch{}}}
     renderHistory();clearAttachments();
 
   }catch(e){
     typing(false);
+    chatBox.classList.remove("streaming");
+    _streamBody=null;if(_streamRaf){cancelAnimationFrame(_streamRaf);_streamRaf=null;}_streamBuf="";
     if(e.name==="AbortError"){
       if(accumulated && assistantBody){assistantBody.innerHTML=renderMarkdown(accumulated)+"\n\n*[dihentikan oleh operator]*";appendMsg("assistant",accumulated)}
       else if(assistantEl){assistantEl.remove()}
@@ -1231,6 +1265,7 @@ async function sendMessage(){
   }finally{
     sending=false;currentAbortController=null;
     if(sendBtn){sendBtn.classList.remove("stop");sendBtn.disabled=false;sendBtn.innerHTML='<i class="fa-solid fa-arrow-up"></i>';sendBtn.onclick=sendMessage}
+    chatBox.classList.remove("streaming");
     messageInput.focus();
   }
 }
