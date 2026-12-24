@@ -650,12 +650,11 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
   <div class="modal pricing-wrap">
     <div class="mhead2"><h2>Choose Your Plan</h2><button class="icon-btn" onclick="closeModal('plans-modal')" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
     <div class="mbody">
-      <div class="p-head"><h2>Flexible <span>Pricing Plans</span><br>for Every Need</h2><p>Choose the plan that best fits your requirements.</p></div>
-      <div class="p-grid">
-        <div class="p-card"><div class="p-ico"><i class="fa-solid fa-gauge"></i></div><div class="p-name">Basic</div><p class="p-desc">Essential for casual use—5 messages/day.</p><div class="p-price">Free</div><div class="p-period">forever</div><ul class="p-feat"><li><i class="fa-solid fa-circle-check"></i> 5 messages/day</li><li><i class="fa-solid fa-circle-check"></i> Standard model</li><li><i class="fa-solid fa-circle-check"></i> Community support</li></ul><button class="p-btn" onclick="checkout('basic')">Current Plan</button></div>
-        <div class="p-card pro"><div class="p-ico"><i class="fa-solid fa-crown" style="color:#fbbf24"></i></div><div class="p-name">Pro</div><p class="p-desc">Unlimited messages, all models, priority support.</p><div class="p-price">$9.99 <small>/mo</small></div><div class="p-period">billed monthly</div><ul class="p-feat"><li><i class="fa-solid fa-circle-check"></i> Unlimited messages</li><li><i class="fa-solid fa-circle-check"></i> All advanced models</li><li><i class="fa-solid fa-circle-check"></i> File & image analysis</li><li><i class="fa-solid fa-circle-check"></i> Priority responses</li></ul><button class="p-btn" onclick="checkout('pro')">Upgrade Now</button></div>
-        <div class="p-card"><div class="p-ico"><i class="fa-solid fa-building"></i></div><div class="p-name">Enterprise</div><p class="p-desc">Custom integration & dedicated support.</p><div class="p-price">Custom</div><div class="p-period">annual contract</div><ul class="p-feat"><li><i class="fa-solid fa-circle-check"></i> All Pro features</li><li><i class="fa-solid fa-circle-check"></i> Dedicated manager</li><li><i class="fa-solid fa-circle-check"></i> Custom integrations</li></ul><button class="p-btn" onclick="checkout('enterprise')">Contact Sales</button></div>
+      <div class="p-head">
+        <h2>Choose Your <span>Plan</span></h2>
+        <p>Pay with QRIS. Instant activation after payment.</p>
       </div>
+      <div class="plan-grid" data-pricing-grid></div>
     </div>
   </div>
 </div>
