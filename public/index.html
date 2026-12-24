@@ -443,6 +443,53 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
   .ac-wrap{padding:0 12px 50px}
   .ac-tabs{top:59px}
 }
+
+/* ===== PAYMENT MODAL ===== */
+#pay-modal{position:fixed;inset:0;z-index:250;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(4,2,10,.88);backdrop-filter:blur(14px);overflow-y:auto}
+#pay-modal.on{display:flex}
+.pay-card{width:100%;max-width:400px;border-radius:20px;background:linear-gradient(165deg,#1a1129,#110b1c);border:1px solid var(--line2);box-shadow:0 24px 80px rgba(0,0,0,.85),0 0 60px rgba(139,92,246,.25);animation:pop .25s ease;overflow:hidden;position:relative}
+.pay-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.pay-head h3{font-size:14.5px;font-weight:700;color:#fff}
+.pay-head .x{color:var(--muted);font-size:14px;padding:4px}
+.pay-body{padding:18px}
+.pay-plan{font-size:11px;letter-spacing:1.2px;color:#c084fc;font-weight:700;text-transform:uppercase;margin-bottom:4px}
+.pay-name{font-size:15px;font-weight:700;color:#fff;margin-bottom:14px}
+.pay-qr{background:#fff;border-radius:14px;padding:10px;display:grid;place-items:center;margin-bottom:14px;min-height:220px}
+.pay-qr img{width:100%;max-width:260px;display:block;border-radius:8px}
+.pay-qr .loading{color:#666;font-size:12px}
+.pay-amount-row{display:flex;justify-content:space-between;align-items:baseline;padding:10px 12px;border-radius:10px;background:rgba(168,85,247,.10);border:1px solid var(--line2);margin-bottom:10px}
+.pay-amount-row .l{font-size:11px;color:var(--muted)}
+.pay-amount-row .v{font-size:18px;font-weight:800;color:#fff}
+.pay-status{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;font-size:12px;font-weight:600;margin-bottom:10px}
+.pay-status.pending{background:rgba(251,191,36,.10);border:1px solid rgba(251,191,36,.35);color:#fbbf24}
+.pay-status.paid{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.4);color:#4ade80}
+.pay-status.expired{background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.4);color:#f87171}
+.pay-status i.fa-spin{animation:spin 1s linear infinite}
+.pay-actions{display:flex;gap:8px}
+.pay-actions .btn{flex:1;font-size:12px;padding:11px}
+.pay-timer{font-size:11px;color:var(--muted);text-align:center;margin-bottom:12px;font-family:'JetBrains Mono',monospace}
+.pay-err{font-size:11.5px;color:#f87171;margin-top:8px;text-align:center;line-height:1.5}
+.pay-success{text-align:center;padding:10px 0}
+.pay-success .big-ic{width:64px;height:64px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;background:rgba(34,197,94,.15);border:2px solid rgba(34,197,94,.5);color:#4ade80;font-size:26px}
+.pay-success h4{font-size:16px;font-weight:700;color:#fff;margin-bottom:4px}
+.pay-success p{font-size:12px;color:var(--muted);line-height:1.6}
+
+/* ===== PLAN CARDS (reuse di modal plans & billing) ===== */
+.plan-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:8px}
+.plan-card{border:1px solid var(--line);border-radius:14px;padding:16px;background:rgba(20,14,34,.65);position:relative;overflow:hidden}
+.plan-card.pop{border-color:rgba(232,121,249,.55);box-shadow:0 0 30px rgba(232,121,249,.20)}
+.plan-card.pop:before{content:"MOST POPULAR";position:absolute;top:10px;right:10px;background:linear-gradient(135deg,var(--purple),var(--pink));color:#fff;font-size:8px;font-weight:800;letter-spacing:.8px;padding:3px 8px;border-radius:99px}
+.plan-card .pc-tier{font-size:10px;letter-spacing:1px;font-weight:700;color:#c084fc;text-transform:uppercase;margin-bottom:6px}
+.plan-card .pc-name{font-size:14px;font-weight:700;color:#fff;margin-bottom:4px}
+.plan-card .pc-price{font-size:22px;font-weight:800;color:#fff;letter-spacing:-.5px;line-height:1;margin-bottom:8px}
+.plan-card .pc-price small{font-size:11px;font-weight:500;color:var(--muted);margin-left:3px}
+.plan-card ul{list-style:none;margin:10px 0 14px;padding:0}
+.plan-card li{font-size:11.5px;color:#d8c8f0;padding:4px 0;display:flex;align-items:flex-start;gap:7px;line-height:1.45}
+.plan-card li i{color:#c084fc;font-size:9px;margin-top:3px}
+.plan-card .btn{width:100%;padding:10px;font-size:12px}
+@media(min-width:520px){
+  .plan-grid{grid-template-columns:1fr 1fr}
+}
 </style>
 </head>
 <body>
@@ -936,6 +983,19 @@ data: [DONE]</pre>
 
   </div>
 </section>
+
+
+<div id="pay-modal" onclick="if(event.target===this)payClose()">
+  <div class="pay-card">
+    <div class="pay-head">
+      <h3>Complete Payment</h3>
+      <button class="x" onclick="payClose()" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="pay-body" id="pay-body">
+      <!-- diisi via JS -->
+    </div>
+  </div>
+</div>
 
 <div id="toast-root"></div>
 
@@ -1910,6 +1970,172 @@ window.addEventListener("keydown",e=>{
     const el=document.getElementById("apiconsole");
     if(el&&el.classList.contains("on"))closeApiConsole();
   }
+});
+
+
+/* ===== PRICING CONFIG (single source of truth) ===== */
+window.PRICING = {
+  plans: [
+    { id: "pro-30d",  tier: "XOXO 4.0 PRO", name: "30D Starter",   price: 30000, period: "/ month",     plan: "PRO", quota: 300,    days: 30,
+      features: ["300 messages / day", "File upload & image", "Fast model", "24/7 support", "Works on all devices"] },
+    { id: "pro-30d+", tier: "XOXO 4.0 PRO", name: "30D Plus",      price: 45000, period: "/ month",     plan: "PRO", quota: 600,    days: 30,
+      features: ["600 messages / day", "File upload & image", "Priority model queue", "24/7 support", "Works on all devices"] },
+    { id: "pro-1y",   tier: "XOXO 4.0 PRO", name: "1 Year",        price: 85000, period: "/ year",      plan: "PRO", quota: 999999, days: 365, popular: true,
+      features: ["Unlimited messages / day", "File upload & image", "Best coding performance", "Priority model queue", "Premium support", "Works on all devices"] },
+    { id: "api-1m",   tier: "XOXO-GPT API", name: "Enterprise API", price: 95000, period: "/ month + token", plan: "API", quota: 100, days: 30, api: true,
+      features: ["OpenAI-compatible API", "50,000 token credit", "Streaming responses", "10,000 requests / day", "Custom system prompts"] }
+  ]
+};
+
+function fmtRp(n){ return "Rp" + Number(n).toLocaleString("id-ID"); }
+
+function planCardHtml(p){
+  const feats = (p.features||[]).map(f=>`<li><i class="fa-solid fa-check"></i> ${esc(f)}</li>`).join("");
+  return `<div class="plan-card ${p.popular?"pop":""}">
+    <div class="pc-tier">${esc(p.tier)}</div>
+    <div class="pc-name">${esc(p.name)}</div>
+    <div class="pc-price">${fmtRp(p.price)}<small>${esc(p.period)}</small></div>
+    <ul>${feats}</ul>
+    <button class="btn ${p.popular?"":"btn-outline"}" data-buy="${p.id}">
+      <i class="fa-solid ${p.api?"fa-plug":"fa-bolt"}"></i> ${p.api?"Get API Access":"Buy Now"}
+    </button>
+  </div>`;
+}
+
+function renderPricingAll(){
+  const plans = window.PRICING.plans;
+  document.querySelectorAll("[data-pricing-grid]").forEach(grid=>{
+    grid.innerHTML = plans.map(planCardHtml).join("");
+    grid.querySelectorAll("[data-buy]").forEach(b=>{
+      b.onclick = ()=> buyPlan(b.dataset.buy);
+    });
+  });
+}
+
+/* ===== MODAL PAYMENT ===== */
+let _payPollTimer = null, _payInvoiceId = null, _payCountdown = null;
+
+function payClose(){
+  document.getElementById("pay-modal")?.classList.remove("on");
+  if(_payPollTimer){ clearInterval(_payPollTimer); _payPollTimer = null; }
+  if(_payCountdown){ clearInterval(_payCountdown); _payCountdown = null; }
+  _payInvoiceId = null;
+}
+
+async function buyPlan(planId){
+  const token = getToken();
+  if(!token){
+    // belum login → ke login
+    window.location.href = "/login";
+    return;
+  }
+  const plan = window.PRICING.plans.find(p=>p.id===planId);
+  if(!plan) return;
+
+  // buka modal loading
+  const modal = document.getElementById("pay-modal");
+  const body = document.getElementById("pay-body");
+  if(!modal || !body) return;
+  body.innerHTML = `<div class="pay-qr"><div class="loading"><i class="fa-solid fa-spinner fa-spin" style="font-size:20px;color:#c084fc"></i><br><br>Creating invoice...</div></div>`;
+  modal.classList.add("on");
+
+  try{
+    const r = await apiFetch("/payment", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ plan_id: planId })
+    }).then(r=>r.json());
+
+    if(r.error){
+      body.innerHTML = `<div class="pay-err">${esc(r.error)}</div><div class="pay-actions" style="margin-top:12px"><button class="btn" onclick="payClose()">Close</button></div>`;
+      return;
+    }
+
+    _payInvoiceId = r.invoice_id;
+    renderPayView(r, plan);
+    startPolling();
+  }catch(e){
+    body.innerHTML = `<div class="pay-err">Error: ${esc(e.message)}</div><div class="pay-actions" style="margin-top:12px"><button class="btn" onclick="payClose()">Close</button></div>`;
+  }
+}
+
+function renderPayView(inv, plan){
+  const body = document.getElementById("pay-body");
+  const qr = inv.qris_image || "";
+  const expiredAt = inv.expired_at ? new Date(inv.expired_at) : null;
+
+  body.innerHTML = `
+    <div class="pay-plan">${esc(plan.tier)}</div>
+    <div class="pay-name">${esc(plan.name)}</div>
+    <div class="pay-qr">${qr ? `<img src="${esc(qr)}" alt="QRIS">` : '<div class="loading">QR not available</div>'}</div>
+    <div class="pay-amount-row">
+      <span class="l">Total (incl. fee)</span>
+      <span class="v">${fmtRp(inv.total || inv.amount || plan.price)}</span>
+    </div>
+    <div class="pay-status pending" id="pay-status-box"><i class="fa-solid fa-spinner fa-spin"></i> Waiting for payment...</div>
+    ${expiredAt ? `<div class="pay-timer" id="pay-timer">Expires in --:--</div>` : ""}
+    <div class="pay-actions">
+      ${inv.payment_link ? `<a class="btn btn-primary" href="${esc(inv.payment_link)}" target="_blank" rel="noopener"><i class="fa-solid fa-external-link"></i> Open Payment</a>` : ""}
+      <button class="btn btn-outline" onclick="payClose()">Cancel</button>
+    </div>
+  `;
+
+  if(expiredAt){
+    if(_payCountdown) clearInterval(_payCountdown);
+    const tick = ()=>{
+      const el = document.getElementById("pay-timer");
+      if(!el) return;
+      const ms = expiredAt.getTime() - Date.now();
+      if(ms <= 0){ el.textContent = "Expired"; clearInterval(_payCountdown); return; }
+      const m = Math.floor(ms/60000), s = Math.floor((ms%60000)/1000);
+      el.textContent = `Expires in ${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+    };
+    tick();
+    _payCountdown = setInterval(tick, 1000);
+  }
+}
+
+function startPolling(){
+  if(_payPollTimer) clearInterval(_payPollTimer);
+  const poll = async ()=>{
+    if(!_payInvoiceId) return;
+    try{
+      const r = await apiFetch("/payment?id=" + encodeURIComponent(_payInvoiceId)).then(r=>r.json());
+      if(r.status === "paid"){
+        clearInterval(_payPollTimer); _payPollTimer = null;
+        if(_payCountdown){ clearInterval(_payCountdown); _payCountdown = null; }
+        const body = document.getElementById("pay-body");
+        if(body) body.innerHTML = `
+          <div class="pay-success">
+            <div class="big-ic"><i class="fa-solid fa-check"></i></div>
+            <h4>Payment Successful</h4>
+            <p>Your plan is active. Quota: <b>${r.quota_limit ?? "-"}</b> / day.<br>${r.expired_at ? "Active until " + new Date(r.expired_at).toLocaleDateString() : ""}</p>
+            <div class="pay-actions" style="margin-top:16px">
+              <button class="btn btn-primary" onclick="payClose();location.reload()">Great, continue</button>
+            </div>
+          </div>`;
+        toast("Payment success! Plan active.","ok");
+        return;
+      }
+      if(r.status === "expired"){
+        clearInterval(_payPollTimer); _payPollTimer = null;
+        const sb = document.getElementById("pay-status-box");
+        if(sb){ sb.className="pay-status expired"; sb.innerHTML='<i class="fa-solid fa-xmark"></i> Invoice expired'; }
+        return;
+      }
+      if(r.rate_limited){
+        // kalau kena rate limit, slow down (skip 1 tick)
+        return;
+      }
+    }catch(e){/* silent */}
+  };
+  _payPollTimer = setInterval(poll, 4000);
+  poll();
+}
+
+/* Re-render semua grid pricing saat DOM siap */
+document.addEventListener("DOMContentLoaded", ()=>{
+  renderPricingAll();
 });
 
 (async function boot(){
